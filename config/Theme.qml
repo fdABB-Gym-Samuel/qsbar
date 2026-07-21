@@ -55,7 +55,8 @@ Singleton {
     readonly property int   fontSizeSmall:  13
     readonly property int   fontSizeLarge:  17
     readonly property int   iconSize:        30     // pill icons
-    readonly property int   iconSizeChip:    34     // cpu/ram glyphs carry inner detail — bump them
+    readonly property int   iconSizeChip:    27     // cpu/ram glyphs carry inner detail — bump them
+    readonly property int   iconSizeSmall:   23     // clock / network — a touch smaller
     readonly property int   iconSizeBattery: 25     // battery glyph is tall — render it smaller to match
     readonly property int   iconSizeLarge:   30     // popup header icons
 
@@ -79,6 +80,16 @@ Singleton {
         wifi:       String.fromCodePoint(0xf05a9),  // wifi
         wifiOff:    String.fromCodePoint(0xf05aa),  // wifi-off
         ethernet:   String.fromCodePoint(0xf0200),  // ethernet
+        bluetooth:      String.fromCodePoint(0xf00af),  // bluetooth
+        bluetoothOn:    String.fromCodePoint(0xf00b1),  // bluetooth-connect (device connected)
+        bluetoothOff:   String.fromCodePoint(0xf00b2),  // bluetooth-off
+        headphones: String.fromCodePoint(0xf02cb),  // headphones
+        speakerBt:  String.fromCodePoint(0xf04c3),  // speaker
+        mouse:      String.fromCodePoint(0xf037d),  // mouse
+        keyboard:   String.fromCodePoint(0xf030c),  // keyboard
+        cellphone:  String.fromCodePoint(0xf011c),  // cellphone
+        watch:      String.fromCodePoint(0xf0b5f),  // watch
+        controller: String.fromCodePoint(0xf0b64),  // microsoft-xbox-controller
         ip:         String.fromCodePoint(0xf0a5f),  // ip-network
         router:     String.fromCodePoint(0xf11e0),  // router-network
         signal:     String.fromCodePoint(0xf091c),  // signal
@@ -111,6 +122,19 @@ Singleton {
         if (signal >= 25) return String.fromCodePoint(0xf0922);  // wifi-strength-2
         if (signal > 0)   return String.fromCodePoint(0xf091f);  // wifi-strength-1
         return String.fromCodePoint(0xf092b);                    // wifi-strength-outline
+    }
+
+    // Map a freedesktop icon name (BlueZ device.icon) to a Nerd Font glyph.
+    function bluetoothDeviceIcon(name) {
+        const n = (name || "").toLowerCase();
+        if (n.indexOf("headset") >= 0 || n.indexOf("headphone") >= 0) return icons.headphones;
+        if (n.indexOf("audio") >= 0 || n.indexOf("speaker") >= 0)     return icons.speakerBt;
+        if (n.indexOf("mouse") >= 0)                                   return icons.mouse;
+        if (n.indexOf("keyboard") >= 0)                               return icons.keyboard;
+        if (n.indexOf("phone") >= 0)                                  return icons.cellphone;
+        if (n.indexOf("watch") >= 0)                                  return icons.watch;
+        if (n.indexOf("gaming") >= 0 || n.indexOf("joypad") >= 0)     return icons.controller;
+        return icons.bluetooth;
     }
 
     function batteryIcon(pct, charging) {

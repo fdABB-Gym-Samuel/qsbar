@@ -15,7 +15,17 @@
     in
     {
       # ---- Runnable package: wraps `qs` to launch this config from the store ----
-      packages = forAllSystems ({ pkgs, system }: {
+      packages = forAllSystems ({ pkgs, system }:
+        let
+          # Bundle the Nerd Font so `nix run` finds the glyphs even when the font
+          # isn't installed on the host. Without this, fontconfig can't resolve
+          # "JetBrainsMono Nerd Font" and Qt substitutes a fallback that renders
+          # the icon codepoints at the wrong (smaller) size.
+          fontsConf = pkgs.makeFontsConf {
+            fontDirectories = [ pkgs.nerd-fonts.jetbrains-mono ];
+          };
+        in
+        {
         default = pkgs.stdenvNoCC.mkDerivation {
           pname = "catppuccin-bar";
           version = "0.1.0";
@@ -29,6 +39,7 @@
             cp -r ./. $out/share/catppuccin-bar/
             makeWrapper ${pkgs.quickshell}/bin/qs $out/bin/catppuccin-bar \
               --add-flags "-p $out/share/catppuccin-bar" \
+              --set-default FONTCONFIG_FILE ${fontsConf} \
               --prefix PATH : ${pkgs.lib.makeBinPath [
                 pkgs.coreutils
                 pkgs.gawk

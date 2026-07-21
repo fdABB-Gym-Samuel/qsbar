@@ -2,6 +2,7 @@ import Quickshell
 import QtQuick
 import QtQuick.Layouts
 import "../config"
+import "../components"
 
 // A single floating top bar for one monitor.
 PanelWindow {
@@ -43,14 +44,19 @@ PanelWindow {
         // ----- Right: system indicators (each opens a detail popup) -----
         RowLayout {
             anchors.right: parent.right
-            anchors.rightMargin: 8
+            anchors.rightMargin: 12
             anchors.verticalCenter: parent.verticalCenter
             spacing: Theme.gap
 
             ResourceMonitor {}
+            Separator {}
             NetworkIndicator {}
+            Separator { visible: bluetooth.visible }
+            BluetoothIndicator { id: bluetooth }
+            Separator {}
             AudioIndicator {}
-            BatteryIndicator {}
+            Separator { visible: battery.visible }
+            BatteryIndicator { id: battery }
         }
     }
 }

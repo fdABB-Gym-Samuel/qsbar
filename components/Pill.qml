@@ -2,9 +2,10 @@ import QtQuick
 import QtQuick.Layouts
 import "../config"
 
-// A rounded "pill": icon glyph + text label on a soft surface.
+// A bar widget: icon glyph + text label. No background — widgets are set
+// apart by separators in the bar. Lights up on hover / while its popup is open.
 // Emits clicked() / wheel() so widgets can open popups or adjust values.
-Rectangle {
+Item {
     id: pill
 
     property string icon: ""
@@ -19,10 +20,9 @@ Rectangle {
     signal wheel(var event)
 
     implicitHeight: Theme.pillHeight
-    implicitWidth: row.implicitWidth + 20
-    radius: Theme.pillRadius
-    color: active || mouse.containsMouse ? Theme.surface1 : Theme.surface0
-    Behavior on color { ColorAnimation { duration: Theme.anim } }
+    implicitWidth: row.implicitWidth
+    opacity: !interactive || active || mouse.containsMouse ? 1.0 : 0.8
+    Behavior on opacity { NumberAnimation { duration: Theme.anim } }
 
     RowLayout {
         id: row

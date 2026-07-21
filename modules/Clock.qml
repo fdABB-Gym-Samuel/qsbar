@@ -17,7 +17,7 @@ RowLayout {
         text: Theme.icons.clock
         color: Theme.mauve
         font.family: Theme.font
-        font.pixelSize: Theme.iconSize
+        font.pixelSize: Theme.iconSizeSmall
     }
 
     Text {

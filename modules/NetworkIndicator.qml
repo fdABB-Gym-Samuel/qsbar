@@ -31,6 +31,7 @@ fi
 `
 
     accent: netState === "disconnected" ? Theme.red : Theme.green
+    iconSize: Theme.iconSizeSmall
     icon: netState === "wifi" ? Theme.icons.wifi
         : netState === "eth"  ? Theme.icons.ethernet
         :                       Theme.icons.wifiOff

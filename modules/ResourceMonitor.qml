@@ -109,6 +109,8 @@ RowLayout {
         }
     }
 
+    Separator {}
+
     // ---- RAM pill + popup ----
     Pill {
         id: ramPill
