@@ -40,23 +40,23 @@ Singleton {
     readonly property color lavender:  "#b4befe"
 
     // --- Bar geometry ---
-    readonly property int   barHeight:   40
+    readonly property int   barHeight:   48
     readonly property int   barMargin:   6      // gap from screen edges (floating look)
-    readonly property int   barRadius:   16
-    readonly property int   pillHeight:  30
-    readonly property int   pillRadius:  15
-    readonly property int   gap:         6      // spacing between widgets
+    readonly property int   barRadius:   18
+    readonly property int   pillHeight:  38
+    readonly property int   pillRadius:  19
+    readonly property int   gap:         7      // spacing between widgets
     readonly property real  barOpacity:  0.92   // translucency of the bar background
 
     // --- Typography ---
     // Needs a Nerd Font for the glyphs. The flake installs JetBrainsMono Nerd Font.
     readonly property string font:          "JetBrainsMono Nerd Font"
-    readonly property int   fontSize:       14
+    readonly property int   fontSize:       15
     readonly property int   fontSizeSmall:  13
     readonly property int   fontSizeLarge:  17
-    readonly property int   iconSize:        24     // pill icons
-    readonly property int   iconSizeBattery: 20     // battery glyph is tall — render it smaller to match
-    readonly property int   iconSizeLarge:   26     // popup header icons
+    readonly property int   iconSize:        30     // pill icons
+    readonly property int   iconSizeBattery: 25     // battery glyph is tall — render it smaller to match
+    readonly property int   iconSizeLarge:   30     // popup header icons
 
     // --- Popups ---
     readonly property int   popupRadius:  16
