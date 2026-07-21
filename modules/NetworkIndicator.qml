@@ -37,8 +37,8 @@ fi
     label: netState === "wifi" ? (ssid !== "" ? ssid : "Wi-Fi")
          : netState === "eth"  ? "Wired"
          :                       "Offline"
-    active: popup.visible
-    onClicked: popup.visible = !popup.visible
+    active: popup.isOpen
+    onClicked: PopupManager.toggle(popup)
 
     Process {
         id: proc

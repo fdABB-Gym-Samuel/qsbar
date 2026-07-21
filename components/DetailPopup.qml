@@ -14,6 +14,9 @@ PopupWindow {
     property color headerColor: Theme.mauve
     default property alias body: col.data
 
+    // Open state is owned by PopupManager, so only one popup shows at a time.
+    readonly property bool isOpen: PopupManager.current === popup
+
     anchor.item: anchorItem
     anchor.edges: Edges.Bottom
     anchor.gravity: Edges.Bottom
@@ -22,7 +25,7 @@ PopupWindow {
     implicitWidth: contentWidth
     implicitHeight: card.implicitHeight
     color: "transparent"
-    visible: false
+    visible: isOpen
 
     Rectangle {
         id: card

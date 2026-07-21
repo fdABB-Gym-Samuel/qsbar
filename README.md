@@ -13,11 +13,13 @@ themed with **Catppuccin Mocha**. Ships as a Nix flake: hack on it live with
 | Center  | Clock + date |
 | Right   | CPU %, RAM %, network, volume, battery |
 
-Every system widget on the right is clickable and opens a **detail popup**:
+Every system widget on the right is clickable and opens its own **detail popup**
+(opening one closes any other):
 
-- **CPU / RAM** → cores, load average, swap, uptime, and the top processes
+- **CPU** → usage, core count, load average, uptime, top processes by CPU
+- **Memory** → RAM used/free, swap, top processes by memory
 - **Network** → interface, SSID, signal strength, IP address, gateway
-- **Volume** → output device, a draggable volume bar, and a mute toggle
+- **Volume** → output device, a draggable volume slider, and a mute toggle
   (scroll the pill directly to change volume)
 - **Battery** → charge state, time remaining, charge/discharge rate, health
 

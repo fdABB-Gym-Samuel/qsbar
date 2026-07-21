@@ -24,9 +24,9 @@ Pill {
     labelColor: muted ? Theme.subtext0 : Theme.text
     icon: Theme.volumeIcon(volume, muted)
     label: muted ? "muted" : Math.round(volume * 100) + "%"
-    active: popup.visible
+    active: popup.isOpen
 
-    onClicked: popup.visible = !popup.visible
+    onClicked: PopupManager.toggle(popup)
     onWheel: (w) => setVolume(volume + (w.angleDelta.y > 0 ? 0.05 : -0.05))
 
     DetailPopup {
@@ -58,22 +58,49 @@ Pill {
                 font.bold: true
             }
 
+            // Draggable volume slider with a knob.
             Item {
+                id: slider
                 width: parent.width
-                height: 18
-                Meter {
-                    id: vbar
+                height: 20
+                readonly property real value: root.volume
+
+                Rectangle {
+                    id: track
                     anchors.verticalCenter: parent.verticalCenter
                     width: parent.width
-                    implicitHeight: 8
-                    value: root.volume
-                    fill: root.muted ? Theme.overlay0 : Theme.sky
+                    height: 8
+                    radius: 4
+                    color: Theme.surface0
+
+                    Rectangle {
+                        width: slider.value * track.width
+                        height: parent.height
+                        radius: 4
+                        color: root.muted ? Theme.overlay0 : Theme.sky
+                    }
                 }
+
+                Rectangle {
+                    id: knob
+                    width: 16
+                    height: 16
+                    radius: 8
+                    y: (slider.height - height) / 2
+                    x: Math.max(0, Math.min(track.width - width, slider.value * track.width - width / 2))
+                    color: Theme.text
+                    border.width: 2
+                    border.color: root.muted ? Theme.overlay0 : Theme.sky
+                }
+
                 MouseArea {
                     anchors.fill: parent
+                    anchors.margins: -6          // generous hit area
                     cursorShape: Qt.PointingHandCursor
-                    onPressed: (e) => root.setVolume(e.x / width)
-                    onPositionChanged: (e) => { if (pressed) root.setVolume(e.x / width); }
+                    preventStealing: true
+                    function apply(mx) { root.setVolume(mx / track.width); }
+                    onPressed: (e) => apply(e.x)
+                    onPositionChanged: (e) => { if (pressed) apply(e.x); }
                 }
             }
 
