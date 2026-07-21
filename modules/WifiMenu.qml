@@ -187,12 +187,38 @@ Column {
         wrapMode: Text.WordWrap
     }
 
+    // Loading / empty state
+    Row {
+        width: parent.width
+        spacing: 8
+        visible: wifi.wifiEnabled && wifi.nmAvailable && wifi.networks.length === 0
+        Text {
+            text: Theme.icons.loading
+            color: Theme.subtext0
+            font.family: Theme.font
+            font.pixelSize: Theme.iconSize - 2
+            visible: listProc.running
+            anchors.verticalCenter: parent.verticalCenter
+            NumberAnimation on rotation {
+                running: listProc.running
+                from: 0; to: 360; duration: 900; loops: Animation.Infinite
+            }
+        }
+        Text {
+            text: listProc.running ? "Loading networks…" : "No networks found"
+            color: Theme.subtext0
+            font.family: Theme.font
+            font.pixelSize: Theme.fontSizeSmall
+            anchors.verticalCenter: parent.verticalCenter
+        }
+    }
+
     // Network list
     ListView {
         id: list
         width: parent.width
         height: Math.min(contentHeight, 216)
-        visible: wifi.wifiEnabled && wifi.nmAvailable && !wifi.needsPassword
+        visible: wifi.wifiEnabled && wifi.nmAvailable && wifi.networks.length > 0
         clip: true
         spacing: 1
         model: wifi.networks

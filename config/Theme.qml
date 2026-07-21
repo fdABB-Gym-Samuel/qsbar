@@ -86,6 +86,7 @@ Singleton {
         check:      String.fromCodePoint(0xf012c),  // check
         refresh:    String.fromCodePoint(0xf0450),  // refresh
         close:      String.fromCodePoint(0xf0156),  // close
+        loading:    String.fromCodePoint(0xf0772),  // loading (spinner)
         volHigh:    String.fromCodePoint(0xf057e),  // volume-high
         volMed:     String.fromCodePoint(0xf0580),  // volume-medium
         volLow:     String.fromCodePoint(0xf057f),  // volume-low

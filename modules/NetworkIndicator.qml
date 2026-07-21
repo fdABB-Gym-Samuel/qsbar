@@ -94,7 +94,6 @@ fi
             }
 
             PopupRow { label: "IP address"; value: root.ip || "—"; visible: root.ip !== "" }
-            PopupRow { label: "Gateway"; value: root.gateway || "—"; visible: root.gateway !== "" }
         }
 
         Rectangle { width: parent.width; height: 1; color: Theme.surface0 }
