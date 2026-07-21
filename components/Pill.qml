@@ -11,6 +11,7 @@ Rectangle {
     property string label: ""
     property color accent: Theme.mauve
     property color labelColor: Theme.text
+    property int iconSize: Theme.iconSize  // per-pill override (battery glyph is tall)
     property bool active: false            // highlight while its popup is open
     property bool interactive: true
 
@@ -33,7 +34,7 @@ Rectangle {
             text: pill.icon
             color: pill.accent
             font.family: Theme.font
-            font.pixelSize: Theme.iconSize
+            font.pixelSize: pill.iconSize
             Behavior on color { ColorAnimation { duration: Theme.anim } }
         }
 

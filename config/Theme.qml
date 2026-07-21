@@ -54,8 +54,9 @@ Singleton {
     readonly property int   fontSize:       14
     readonly property int   fontSizeSmall:  13
     readonly property int   fontSizeLarge:  17
-    readonly property int   iconSize:       19     // pill icons
-    readonly property int   iconSizeLarge:  22     // popup header icons
+    readonly property int   iconSize:        24     // pill icons
+    readonly property int   iconSizeBattery: 20     // battery glyph is tall — render it smaller to match
+    readonly property int   iconSizeLarge:   26     // popup header icons
 
     // --- Popups ---
     readonly property int   popupRadius:  16

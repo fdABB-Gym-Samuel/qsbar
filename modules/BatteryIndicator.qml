@@ -25,6 +25,7 @@ Pill {
     accent: levelColor
     label: pct + "%"
     icon: Theme.batteryIcon(pct, charging)
+    iconSize: Theme.iconSizeBattery
     active: popup.isOpen
     onClicked: PopupManager.toggle(popup)
 
