@@ -1,8 +1,9 @@
 import QtQuick
 import "../config"
 
-// A data area for the expanded square: a labelled icon in the corner, a big
-// value, and an optional slim meter along the bottom.
+// An interactive data area for the dashboard: a labelled icon in the corner, a
+// big value, an optional slim meter, and hover/active affordances. Emits
+// clicked()/wheel() so it can drive the same detail popups the bar pills do.
 Tile {
     id: tile
 
@@ -11,6 +12,23 @@ Tile {
     property string value: "—"
     property color accent: Theme.mauve
     property real fill: -1        // 0..1 -> show a meter; < 0 -> hide it
+    property bool interactive: true
+    property bool active: false   // highlight while its popup is open
+
+    signal clicked()
+    signal wheel(var event)
+
+    readonly property bool hovered: interactive && ma.containsMouse
+
+    // Hover/active lift: a touch brighter, with an accent border while open.
+    color: Qt.rgba(Theme.base.r, Theme.base.g, Theme.base.b,
+                   active || hovered ? Math.min(1, Theme.tileOpacity + 0.06) : Theme.tileOpacity)
+    border.width: active ? 2 : 1
+    border.color: active ? tile.accent
+        : hovered ? Theme.surface1
+        : Qt.rgba(Theme.surface0.r, Theme.surface0.g, Theme.surface0.b, 0.8)
+    Behavior on color { ColorAnimation { duration: Theme.anim } }
+    Behavior on border.color { ColorAnimation { duration: Theme.anim } }
 
     // Header: icon + label
     Row {
@@ -80,5 +98,16 @@ Tile {
             Behavior on width { NumberAnimation { duration: Theme.anim } }
             Behavior on color { ColorAnimation { duration: Theme.anim } }
         }
+    }
+
+    MouseArea {
+        id: ma
+        anchors.fill: parent
+        enabled: tile.interactive
+        hoverEnabled: true
+        cursorShape: Qt.PointingHandCursor
+        acceptedButtons: Qt.LeftButton | Qt.MiddleButton | Qt.RightButton
+        onClicked: tile.clicked()
+        onWheel: (w) => tile.wheel(w)
     }
 }

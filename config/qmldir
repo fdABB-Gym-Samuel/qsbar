@@ -2,3 +2,5 @@ singleton Theme 1.0 Theme.qml
 singleton PopupManager 1.0 PopupManager.qml
 singleton SysInfo 1.0 SysInfo.qml
 singleton NetInfo 1.0 NetInfo.qml
+singleton AudioService 1.0 AudioService.qml
+singleton BluetoothService 1.0 BluetoothService.qml
