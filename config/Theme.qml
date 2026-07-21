@@ -82,6 +82,10 @@ Singleton {
         ip:         String.fromCodePoint(0xf0a5f),  // ip-network
         router:     String.fromCodePoint(0xf11e0),  // router-network
         signal:     String.fromCodePoint(0xf091c),  // signal
+        lock:       String.fromCodePoint(0xf033e),  // lock
+        check:      String.fromCodePoint(0xf012c),  // check
+        refresh:    String.fromCodePoint(0xf0450),  // refresh
+        close:      String.fromCodePoint(0xf0156),  // close
         volHigh:    String.fromCodePoint(0xf057e),  // volume-high
         volMed:     String.fromCodePoint(0xf0580),  // volume-medium
         volLow:     String.fromCodePoint(0xf057f),  // volume-low
@@ -98,6 +102,14 @@ Singleton {
         if (volume < 0.34) return icons.volLow;
         if (volume < 0.67) return icons.volMed;
         return icons.volHigh;
+    }
+
+    function wifiStrengthIcon(signal) {
+        if (signal >= 75) return String.fromCodePoint(0xf0928);  // wifi-strength-4
+        if (signal >= 50) return String.fromCodePoint(0xf0925);  // wifi-strength-3
+        if (signal >= 25) return String.fromCodePoint(0xf0922);  // wifi-strength-2
+        if (signal > 0)   return String.fromCodePoint(0xf091f);  // wifi-strength-1
+        return String.fromCodePoint(0xf092b);                    // wifi-strength-outline
     }
 
     function batteryIcon(pct, charging) {

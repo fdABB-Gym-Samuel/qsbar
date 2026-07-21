@@ -18,7 +18,9 @@ Every system widget on the right is clickable and opens its own **detail popup**
 
 - **CPU** → usage, core count, load average, uptime, top processes by CPU
 - **Memory** → RAM used/free, swap, top processes by memory
-- **Network** → interface, SSID, signal strength, IP address, gateway
+- **Network** → interface, SSID, signal, IP, gateway, **plus Wi-Fi management**:
+  toggle the radio, scan/list nearby networks, and click to connect (with a
+  password prompt for secured networks) — via `nmcli`
 - **Volume** → output device, a draggable volume slider, and a mute toggle
   (scroll the pill directly to change volume)
 - **Battery** → charge state, time remaining, charge/discharge rate, health
@@ -115,8 +117,10 @@ Then start it from your compositor (`exec-once = catppuccin-bar`).
 - **Font:** a Nerd Font for the glyphs. The flake installs *JetBrainsMono Nerd Font*;
   if you use your own, set `Theme.font` in `config/Theme.qml`.
 - **Runtime tools** (bundled into the packaged binary's `PATH`): `ip` (iproute2) for
-  the network widget, `iwgetid` (wireless-tools, optional) for the Wi-Fi SSID,
-  `ps` (procps) for the top-process list, and coreutils. No NetworkManager required.
+  the network status, `iwgetid` (wireless-tools, optional) for the Wi-Fi SSID,
+  `ps` (procps) for the top-process list, `nmcli` (NetworkManager) for Wi-Fi
+  management, and coreutils. Network *status* works without NetworkManager; the
+  Wi-Fi *management* controls require it (they show as unavailable otherwise).
 - **Audio:** PipeWire (via Quickshell's PipeWire service).
 - **Battery:** UPower.
 

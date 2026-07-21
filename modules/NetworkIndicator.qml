@@ -79,6 +79,9 @@ fi
                   :                            Theme.icons.wifiOff
         headerColor: root.netState === "disconnected" ? Theme.red : Theme.green
 
+        // Grab keyboard focus only while typing a Wi-Fi password.
+        grabFocus: wifiMenu.needsPassword
+
         Column {
             width: parent.width
             spacing: 6
@@ -101,6 +104,15 @@ fi
 
             PopupRow { label: "IP address"; value: root.ip || "—"; visible: root.ip !== "" }
             PopupRow { label: "Gateway"; value: root.gateway || "—"; visible: root.gateway !== "" }
+        }
+
+        Rectangle { width: parent.width; height: 1; color: Theme.surface0 }
+
+        // Wi-Fi management (toggle, scan, connect) via nmcli.
+        WifiMenu {
+            id: wifiMenu
+            width: parent.width
+            active: popup.isOpen
         }
     }
 }

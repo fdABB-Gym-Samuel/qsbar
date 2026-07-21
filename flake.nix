@@ -35,6 +35,7 @@
                 pkgs.procps
                 pkgs.iproute2
                 pkgs.wirelesstools
+                pkgs.networkmanager
               ]}
             runHook postInstall
           '';
@@ -64,6 +65,7 @@
             pkgs.nerd-fonts.jetbrains-mono
             pkgs.iproute2
             pkgs.wirelesstools
+            pkgs.networkmanager
           ];
           shellHook = ''
             echo "quickshell dev shell — run the bar live with:  qs -p ."
