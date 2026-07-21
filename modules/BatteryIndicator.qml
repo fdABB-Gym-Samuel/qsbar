@@ -9,7 +9,7 @@ Pill {
 
     readonly property var bat: UPower.displayDevice
     readonly property bool present: bat && bat.isLaptopBattery
-    readonly property int pct: bat ? Math.round(bat.percentage) : 0
+    readonly property int pct: bat ? Math.round(bat.percentage * 100) : 0   // percentage is 0.0–1.0
     readonly property bool charging: bat && bat.state === UPowerDeviceState.Charging
     readonly property color levelColor: charging ? Theme.green
         : pct <= 15 ? Theme.red : pct <= 30 ? Theme.peach : Theme.green
@@ -65,8 +65,8 @@ Pill {
             PopupRow {
                 label: "Health"
                 visible: root.bat && root.bat.healthSupported
-                value: root.bat ? Math.round(root.bat.healthPercentage) + "%" : "—"
-                valueColor: root.bat && root.bat.healthPercentage < 80 ? Theme.peach : Theme.green
+                value: root.bat ? Math.round(root.bat.healthPercentage * 100) + "%" : "—"
+                valueColor: root.bat && root.bat.healthPercentage < 0.8 ? Theme.peach : Theme.green
             }
             PopupRow {
                 label: "Energy"
