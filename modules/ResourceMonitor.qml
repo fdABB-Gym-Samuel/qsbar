@@ -117,6 +117,7 @@ RowLayout {
     Pill {
         id: cpuPill
         icon: Theme.icons.cpu
+        iconSize: Theme.iconSizeChip
         accent: Theme.loadColor(root.cpu)
         label: Math.round(root.cpu) + "%"
         active: cpuPopup.isOpen
@@ -161,6 +162,7 @@ RowLayout {
     Pill {
         id: ramPill
         icon: Theme.icons.ram
+        iconSize: Theme.iconSizeChip
         accent: Theme.loadColor(root.mem)
         label: Math.round(root.mem) + "%"
         active: memPopup.isOpen

@@ -40,11 +40,11 @@ Singleton {
     readonly property color lavender:  "#b4befe"
 
     // --- Bar geometry ---
-    readonly property int   barHeight:   48
+    readonly property int   barHeight:   40
     readonly property int   barMargin:   6      // gap from screen edges (floating look)
-    readonly property int   barRadius:   18
-    readonly property int   pillHeight:  38
-    readonly property int   pillRadius:  19
+    readonly property int   barRadius:   17
+    readonly property int   pillHeight:  34
+    readonly property int   pillRadius:  17
     readonly property int   gap:         7      // spacing between widgets
     readonly property real  barOpacity:  0.92   // translucency of the bar background
 
@@ -55,6 +55,7 @@ Singleton {
     readonly property int   fontSizeSmall:  13
     readonly property int   fontSizeLarge:  17
     readonly property int   iconSize:        30     // pill icons
+    readonly property int   iconSizeChip:    34     // cpu/ram glyphs carry inner detail — bump them
     readonly property int   iconSizeBattery: 25     // battery glyph is tall — render it smaller to match
     readonly property int   iconSizeLarge:   30     // popup header icons
 
