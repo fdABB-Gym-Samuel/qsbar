@@ -4,8 +4,7 @@ import QtQuick.Layouts
 import "../config"
 import "../components"
 
-// CPU and RAM pills, each opening its own focused popup.
-// Reads /proc directly; per-popup top-process lists use `ps` while open.
+// CPU and RAM pills, each opening its own focused popup. Reads /proc directly.
 RowLayout {
     id: root
     spacing: Theme.gap
@@ -19,8 +18,6 @@ RowLayout {
     property int  cores: 0
     property string load: "—"
     property string uptime: "—"
-    property var cpuProcs: []
-    property var memProcs: []
 
     property double _prevTotal: 0
     property double _prevIdle: 0
@@ -30,13 +27,6 @@ RowLayout {
         const h = Math.floor((sec % 86400) / 3600);
         const m = Math.floor((sec % 3600) / 60);
         return (d > 0 ? d + "d " : "") + (h > 0 || d > 0 ? h + "h " : "") + m + "m";
-    }
-
-    function _parseProcs(txt) {
-        return txt.trim().split("\n").filter(l => l.length > 0).map(l => {
-            const m = l.trim().match(/^([0-9.]+)\s+(.*)$/);
-            return m ? { val: m[1], name: m[2] } : { val: "?", name: l.trim() };
-        });
     }
 
     function _parse(txt) {
@@ -89,30 +79,6 @@ RowLayout {
         onTriggered: proc.running = true
     }
 
-    // Top CPU processes — polled only while the CPU popup is open.
-    Process {
-        id: cpuPs
-        command: ["sh", "-c", "ps -eo pcpu=,comm= --sort=-pcpu 2>/dev/null | head -5"]
-        stdout: StdioCollector { id: cpuPsC; onStreamFinished: root.cpuProcs = root._parseProcs(cpuPsC.text) }
-    }
-    Timer {
-        interval: 2000; repeat: true; triggeredOnStart: true
-        running: cpuPopup.isOpen
-        onTriggered: cpuPs.running = true
-    }
-
-    // Top memory processes — polled only while the Memory popup is open.
-    Process {
-        id: memPs
-        command: ["sh", "-c", "ps -eo pmem=,comm= --sort=-pmem 2>/dev/null | head -5"]
-        stdout: StdioCollector { id: memPsC; onStreamFinished: root.memProcs = root._parseProcs(memPsC.text) }
-    }
-    Timer {
-        interval: 2000; repeat: true; triggeredOnStart: true
-        running: memPopup.isOpen
-        onTriggered: memPs.running = true
-    }
-
     // ---- CPU pill + popup ----
     Pill {
         id: cpuPill
@@ -139,21 +105,6 @@ RowLayout {
                 PopupRow { label: "Cores"; value: root.cores > 0 ? String(root.cores) : "—" }
                 PopupRow { label: "Load avg"; value: root.load }
                 PopupRow { label: "Uptime"; value: root.uptime }
-            }
-
-            Rectangle { width: parent.width; height: 1; color: Theme.surface0; visible: root.cpuProcs.length > 0 }
-            Column {
-                width: parent.width
-                spacing: 5
-                visible: root.cpuProcs.length > 0
-                Text { text: "Top by CPU"; color: Theme.subtext1; font.family: Theme.font; font.pixelSize: Theme.fontSizeSmall; font.bold: true }
-                Repeater {
-                    model: root.cpuProcs
-                    delegate: PopupRow {
-                        required property var modelData
-                        label: modelData.name; value: modelData.val + "%"; valueColor: Theme.peach
-                    }
-                }
             }
         }
     }
@@ -188,21 +139,6 @@ RowLayout {
                     value: root.swapUsed.toFixed(1) + " / " + root.swapTotal.toFixed(1) + " GiB"
                 }
                 Meter { width: parent.width; visible: root.swapTotal > 0; value: root.swapTotal > 0 ? root.swapUsed / root.swapTotal : 0; fill: Theme.mauve }
-            }
-
-            Rectangle { width: parent.width; height: 1; color: Theme.surface0; visible: root.memProcs.length > 0 }
-            Column {
-                width: parent.width
-                spacing: 5
-                visible: root.memProcs.length > 0
-                Text { text: "Top by memory"; color: Theme.subtext1; font.family: Theme.font; font.pixelSize: Theme.fontSizeSmall; font.bold: true }
-                Repeater {
-                    model: root.memProcs
-                    delegate: PopupRow {
-                        required property var modelData
-                        label: modelData.name; value: modelData.val + "%"; valueColor: Theme.mauve
-                    }
-                }
             }
         }
     }

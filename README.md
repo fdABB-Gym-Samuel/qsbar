@@ -16,8 +16,8 @@ themed with **Catppuccin Mocha**. Ships as a Nix flake: hack on it live with
 Every system widget on the right is clickable and opens its own **detail popup**
 (opening one closes any other):
 
-- **CPU** → usage, core count, load average, uptime, top processes by CPU
-- **Memory** → RAM used/free, swap, top processes by memory
+- **CPU** → usage, core count, load average, uptime
+- **Memory** → RAM used/free, swap
 - **Network** → interface, SSID, signal, IP, gateway, **plus Wi-Fi management**:
   toggle the radio, scan/list nearby networks, and click to connect (with a
   password prompt for secured networks) — via `nmcli`
@@ -118,9 +118,9 @@ Then start it from your compositor (`exec-once = catppuccin-bar`).
   if you use your own, set `Theme.font` in `config/Theme.qml`.
 - **Runtime tools** (bundled into the packaged binary's `PATH`): `ip` (iproute2) for
   the network status, `iwgetid` (wireless-tools, optional) for the Wi-Fi SSID,
-  `ps` (procps) for the top-process list, `nmcli` (NetworkManager) for Wi-Fi
-  management, and coreutils. Network *status* works without NetworkManager; the
-  Wi-Fi *management* controls require it (they show as unavailable otherwise).
+  `nmcli` (NetworkManager) for Wi-Fi management, and coreutils. Network *status*
+  works without NetworkManager; the Wi-Fi *management* controls require it (they
+  show as unavailable otherwise).
 - **Audio:** PipeWire (via Quickshell's PipeWire service).
 - **Battery:** UPower.
 

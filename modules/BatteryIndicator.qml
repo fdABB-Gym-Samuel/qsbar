@@ -68,11 +68,6 @@ Pill {
                 value: root.bat ? Math.round(root.bat.healthPercentage * 100) + "%" : "—"
                 valueColor: root.bat && root.bat.healthPercentage < 0.8 ? Theme.peach : Theme.green
             }
-            PopupRow {
-                label: "Energy"
-                visible: root.bat && root.bat.energyCapacity > 0
-                value: root.bat ? root.bat.energy.toFixed(1) + " / " + root.bat.energyCapacity.toFixed(1) + " Wh" : "—"
-            }
         }
     }
 }
