@@ -40,20 +40,76 @@ Singleton {
     readonly property color lavender:  "#b4befe"
 
     // --- Bar geometry ---
-    readonly property int   barHeight:   34
+    readonly property int   barHeight:   40
     readonly property int   barMargin:   6      // gap from screen edges (floating look)
-    readonly property int   barRadius:   14
-    readonly property int   pillHeight:  24
-    readonly property int   pillRadius:  12
+    readonly property int   barRadius:   16
+    readonly property int   pillHeight:  30
+    readonly property int   pillRadius:  15
     readonly property int   gap:         6      // spacing between widgets
     readonly property real  barOpacity:  0.92   // translucency of the bar background
 
     // --- Typography ---
     // Needs a Nerd Font for the glyphs. The flake installs JetBrainsMono Nerd Font.
-    readonly property string font:     "JetBrainsMono Nerd Font"
-    readonly property int   fontSize:  13
-    readonly property int   iconSize:  14
+    readonly property string font:          "JetBrainsMono Nerd Font"
+    readonly property int   fontSize:       14
+    readonly property int   fontSizeSmall:  13
+    readonly property int   fontSizeLarge:  17
+    readonly property int   iconSize:       19     // pill icons
+    readonly property int   iconSizeLarge:  22     // popup header icons
+
+    // --- Popups ---
+    readonly property int   popupRadius:  16
+    readonly property int   popupPad:     16
+    readonly property real  popupOpacity: 0.98
 
     // --- Motion ---
     readonly property int   anim:      140  // ms for transitions
+
+    // --- Icons (Material Design glyphs from the Nerd Font) ---
+    // Using codepoints keeps the source readable and unambiguous.
+    readonly property var icons: ({
+        clock:      String.fromCodePoint(0xf0954),  // clock
+        cpu:        String.fromCodePoint(0xf0ee0),  // cpu-64-bit
+        ram:        String.fromCodePoint(0xf035b),  // memory
+        swap:       String.fromCodePoint(0xf04e1),  // swap-horizontal
+        gauge:      String.fromCodePoint(0xf0182),  // gauge
+        thermometer:String.fromCodePoint(0xf050f),  // thermometer
+        wifi:       String.fromCodePoint(0xf05a9),  // wifi
+        wifiOff:    String.fromCodePoint(0xf05aa),  // wifi-off
+        ethernet:   String.fromCodePoint(0xf0200),  // ethernet
+        ip:         String.fromCodePoint(0xf0a5f),  // ip-network
+        router:     String.fromCodePoint(0xf11e0),  // router-network
+        signal:     String.fromCodePoint(0xf091c),  // signal
+        volHigh:    String.fromCodePoint(0xf057e),  // volume-high
+        volMed:     String.fromCodePoint(0xf0580),  // volume-medium
+        volLow:     String.fromCodePoint(0xf057f),  // volume-low
+        volOff:     String.fromCodePoint(0xf0581),  // volume-off (muted)
+        speaker:    String.fromCodePoint(0xf04c3),  // speaker
+        flash:      String.fromCodePoint(0xf0241),  // flash (charging)
+        heartPulse: String.fromCodePoint(0xf05f5),  // heart-pulse (health)
+        clockFast:  String.fromCodePoint(0xf0fa4)   // clock-fast (time remaining)
+    })
+
+    // Dynamic icon helpers ------------------------------------------------
+    function volumeIcon(volume, muted) {
+        if (muted || volume <= 0.001) return icons.volOff;
+        if (volume < 0.34) return icons.volLow;
+        if (volume < 0.67) return icons.volMed;
+        return icons.volHigh;
+    }
+
+    function batteryIcon(pct, charging) {
+        if (charging) return String.fromCodePoint(0xf0084);   // battery-charging
+        if (pct >= 95) return String.fromCodePoint(0xf0079);  // battery (full)
+        const level = Math.round(pct / 10);
+        if (level <= 0) return String.fromCodePoint(0xf008e); // battery-outline (empty)
+        return String.fromCodePoint(0xf007a + (level - 1));   // battery-10 .. battery-90
+    }
+
+    // Load-based colour ramp: green -> peach -> red
+    function loadColor(v) {
+        if (v >= 85) return red;
+        if (v >= 60) return peach;
+        return green;
+    }
 }

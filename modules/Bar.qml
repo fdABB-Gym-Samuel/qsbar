@@ -34,19 +34,12 @@ PanelWindow {
         border.width: 1
         border.color: Theme.surface0
 
-        // ----- Left: workspaces -----
-        Workspaces {
-            anchors.left: parent.left
-            anchors.leftMargin: 10
-            anchors.verticalCenter: parent.verticalCenter
-        }
-
         // ----- Center: clock + date -----
         Clock {
             anchors.centerIn: parent
         }
 
-        // ----- Right: system indicators -----
+        // ----- Right: system indicators (each opens a detail popup) -----
         RowLayout {
             anchors.right: parent.right
             anchors.rightMargin: 8

@@ -2,29 +2,31 @@ import QtQuick
 import QtQuick.Layouts
 import "../config"
 
-// A rounded "pill": an icon glyph + a text label on a soft surface.
-// Extra children (e.g. a MouseArea) can be added directly and will fill the pill.
+// A rounded "pill": icon glyph + text label on a soft surface.
+// Emits clicked() / wheel() so widgets can open popups or adjust values.
 Rectangle {
     id: pill
 
-    property string icon: ""              // Nerd Font glyph, e.g. ""
-    property string label: ""             // text to the right of the icon
-    property color accent: Theme.mauve    // icon colour
+    property string icon: ""
+    property string label: ""
+    property color accent: Theme.mauve
     property color labelColor: Theme.text
+    property bool active: false            // highlight while its popup is open
+    property bool interactive: true
+
+    signal clicked()
+    signal wheel(var event)
 
     implicitHeight: Theme.pillHeight
-    implicitWidth: row.implicitWidth + 18
+    implicitWidth: row.implicitWidth + 20
     radius: Theme.pillRadius
-    color: Theme.surface0
-
-    // subtle hover lift
-    property bool hovered: false
+    color: active || mouse.containsMouse ? Theme.surface1 : Theme.surface0
     Behavior on color { ColorAnimation { duration: Theme.anim } }
 
     RowLayout {
         id: row
         anchors.centerIn: parent
-        spacing: 6
+        spacing: 7
 
         Text {
             visible: pill.icon !== ""
@@ -42,5 +44,16 @@ Rectangle {
             font.family: Theme.font
             font.pixelSize: Theme.fontSize
         }
+    }
+
+    MouseArea {
+        id: mouse
+        anchors.fill: parent
+        enabled: pill.interactive
+        hoverEnabled: true
+        cursorShape: Qt.PointingHandCursor
+        acceptedButtons: Qt.LeftButton | Qt.MiddleButton | Qt.RightButton
+        onClicked: pill.clicked()
+        onWheel: (w) => pill.wheel(w)
     }
 }

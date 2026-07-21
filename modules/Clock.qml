@@ -6,7 +6,7 @@ import "../config"
 // Centered clock + date. Uses Quickshell's SystemClock (ticks on the minute).
 RowLayout {
     id: root
-    spacing: 8
+    spacing: 9
 
     SystemClock {
         id: clock
@@ -14,7 +14,7 @@ RowLayout {
     }
 
     Text {
-        text: ""                 // nf-fa-clock_o
+        text: Theme.icons.clock
         color: Theme.mauve
         font.family: Theme.font
         font.pixelSize: Theme.iconSize
@@ -28,7 +28,7 @@ RowLayout {
         font.bold: true
     }
 
-    Rectangle { implicitWidth: 1; implicitHeight: 12; color: Theme.surface2; radius: 1 }
+    Rectangle { implicitWidth: 1; implicitHeight: 13; color: Theme.surface2; radius: 1 }
 
     Text {
         text: Qt.formatDateTime(clock.date, "ddd d MMM")

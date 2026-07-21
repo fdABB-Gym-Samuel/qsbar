@@ -1,20 +1,28 @@
 # Catppuccin Quickshell bar
 
-A good-looking floating top bar for [Quickshell](https://quickshell.outfoxxed.me) on
-**Hyprland**, themed with **Catppuccin Mocha**. Ships as a Nix flake: hack on it live
-with `nix develop`, or import the module into your system/home-manager flake.
+A good-looking floating top bar for [Quickshell](https://quickshell.outfoxxed.me),
+themed with **Catppuccin Mocha**. Ships as a Nix flake: hack on it live with
+`nix develop`, or import the module into your system/home-manager flake.
 
-![layout](https://img.shields.io/badge/layout-workspaces%20%C2%B7%20clock%20%C2%B7%20cpu%20ram%20net%20vol%20bat-cba6f7)
+![layout](https://img.shields.io/badge/layout-clock%20%C2%B7%20cpu%20ram%20net%20vol%20bat-cba6f7)
 
 ## What's on the bar
 
 | Section | Widget |
 |---------|--------|
-| Left    | Hyprland workspace pills (click to switch, active one glows mauve) |
 | Center  | Clock + date |
-| Right   | CPU %, RAM %, network, volume (scroll to change / click to mute), battery |
+| Right   | CPU %, RAM %, network, volume, battery |
+
+Every system widget on the right is clickable and opens a **detail popup**:
+
+- **CPU / RAM** → cores, load average, swap, uptime, and the top processes
+- **Network** → interface, SSID, signal strength, IP address, gateway
+- **Volume** → output device, a draggable volume bar, and a mute toggle
+  (scroll the pill directly to change volume)
+- **Battery** → charge state, time remaining, charge/discharge rate, health
 
 The battery pill hides itself automatically on machines without a battery.
+Material Design glyphs are used throughout so every icon is crisp and unambiguous.
 
 ## Try it right now
 
@@ -37,11 +45,10 @@ nix develop        # drops you in a shell with quickshell + the Nerd Font + qmll
 qs -p .            # launch the bar; edits hot-reload instantly
 ```
 
-All colours, sizes, fonts and animation timings live in
+All colours, sizes, fonts, animation timings and the icon set live in
 [`config/Theme.qml`](config/Theme.qml) — change a value and the bar reloads live.
 Each widget is its own file in [`modules/`](modules); remove one from the row in
-[`modules/Bar.qml`](modules/Bar.qml) to drop it (e.g. delete the `Workspaces {}` line
-if you don't want workspaces).
+[`modules/Bar.qml`](modules/Bar.qml) to drop it.
 
 Lint after edits:
 
@@ -101,13 +108,13 @@ Then start it from your compositor (`exec-once = catppuccin-bar`).
 
 ## Requirements & dependencies
 
-- **Compositor:** Hyprland (workspace widget uses Hyprland IPC; everything else is
-  compositor-agnostic).
+- **Compositor:** any `wlr-layer-shell` Wayland compositor (Hyprland, Sway, river, …).
+  The bar is compositor-agnostic — nothing is Hyprland-specific.
 - **Font:** a Nerd Font for the glyphs. The flake installs *JetBrainsMono Nerd Font*;
   if you use your own, set `Theme.font` in `config/Theme.qml`.
 - **Runtime tools** (bundled into the packaged binary's `PATH`): `ip` (iproute2) for
   the network widget, `iwgetid` (wireless-tools, optional) for the Wi-Fi SSID,
-  and coreutils. No NetworkManager required.
+  `ps` (procps) for the top-process list, and coreutils. No NetworkManager required.
 - **Audio:** PipeWire (via Quickshell's PipeWire service).
 - **Battery:** UPower.
 
@@ -115,14 +122,16 @@ Then start it from your compositor (`exec-once = catppuccin-bar`).
 
 ```
 shell.qml              entry point — one Bar per monitor
-config/Theme.qml       Catppuccin Mocha palette + all sizing/typography tokens
-components/Pill.qml    reusable rounded icon+label chip
-modules/Bar.qml        the floating panel; arranges the three sections
-modules/Workspaces.qml Hyprland workspace pills
+config/Theme.qml       Catppuccin Mocha palette, sizing/typography tokens, icon set
+components/Pill.qml    reusable rounded icon+label chip (emits clicked/wheel)
+components/DetailPopup.qml   styled popup card anchored under a widget
+components/Meter.qml   slim progress bar used in popups
+components/PopupRow.qml label/value row used in popups
+modules/Bar.qml        the floating panel; arranges the sections
 modules/Clock.qml      clock + date
-modules/ResourceMonitor.qml  CPU + RAM from /proc
-modules/NetworkIndicator.qml network status from the default route
-modules/AudioIndicator.qml   PipeWire sink volume
-modules/BatteryIndicator.qml UPower battery
+modules/ResourceMonitor.qml  CPU + RAM pills + system popup (/proc, ps)
+modules/NetworkIndicator.qml network status + details popup (default route)
+modules/AudioIndicator.qml   PipeWire sink volume + controls popup
+modules/BatteryIndicator.qml UPower battery + details popup
 flake.nix              dev shell, package, HM module, NixOS module
 ```

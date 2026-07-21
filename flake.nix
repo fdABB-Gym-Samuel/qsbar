@@ -32,6 +32,7 @@
               --prefix PATH : ${pkgs.lib.makeBinPath [
                 pkgs.coreutils
                 pkgs.gawk
+                pkgs.procps
                 pkgs.iproute2
                 pkgs.wirelesstools
               ]}
