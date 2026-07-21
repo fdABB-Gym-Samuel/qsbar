@@ -1,0 +1,8 @@
+# Nix
+result
+result-*
+
+# Editor
+.direnv/
+.qmlls.ini
+*.swp
