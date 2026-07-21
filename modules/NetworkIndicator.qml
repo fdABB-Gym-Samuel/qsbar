@@ -79,19 +79,10 @@ fi
                   :                            Theme.icons.wifiOff
         headerColor: root.netState === "disconnected" ? Theme.red : Theme.green
 
-        // Grab keyboard focus only while typing a Wi-Fi password.
-        grabFocus: wifiMenu.needsPassword
-
         Column {
             width: parent.width
             spacing: 6
 
-            PopupRow {
-                label: "Status"
-                value: root.netState === "wifi" ? "Wi-Fi" : root.netState === "eth" ? "Ethernet" : "Disconnected"
-                valueColor: root.netState === "disconnected" ? Theme.red : Theme.green
-            }
-            PopupRow { label: "Interface"; value: root.iface || "—"; visible: root.netState !== "disconnected" }
             PopupRow { label: "SSID"; value: root.ssid || "—"; visible: root.netState === "wifi" }
 
             PopupRow { label: "Signal"; value: root.signalPct + "%"; visible: root.netState === "wifi" && root.signalPct > 0 }

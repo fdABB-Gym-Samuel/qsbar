@@ -1,3 +1,4 @@
+import Quickshell
 import Quickshell.Io
 import QtQuick
 import "../config"
@@ -265,90 +266,141 @@ Column {
         }
     }
 
-    // Password prompt
-    Column {
-        width: parent.width
-        spacing: 8
+    // Password dialog — a focusable layer surface (an xdg-popup can't reliably
+    // take keyboard focus), centered below the bar while a password is needed.
+    PanelWindow {
+        id: pwDialog
         visible: wifi.needsPassword
+        focusable: true
+        color: "transparent"
+        anchors.top: true
+        margins.top: 90
+        exclusiveZone: 0          // overlay only — don't reserve space / push the bar
+        implicitWidth: 360
+        implicitHeight: pwCard.implicitHeight
 
-        Text {
-            width: parent.width
-            text: "Password for " + wifi.pendingSsid
-            color: Theme.text
-            font.family: Theme.font
-            font.pixelSize: Theme.fontSizeSmall
-            elide: Text.ElideRight
-        }
+        onVisibleChanged: if (visible) { pwField.text = ""; pwField.forceActiveFocus(); }
+
         Rectangle {
-            width: parent.width
-            height: 34
-            radius: 9
-            color: Theme.surface0
+            id: pwCard
+            anchors.fill: parent
+            radius: Theme.popupRadius
+            color: Qt.rgba(Theme.mantle.r, Theme.mantle.g, Theme.mantle.b, 1.0)
             border.width: 1
-            border.color: pwInput.activeFocus ? Theme.blue : Theme.surface1
-            TextInput {
-                id: pwInput
-                anchors.fill: parent
-                anchors.leftMargin: 10
-                anchors.rightMargin: 10
-                verticalAlignment: TextInput.AlignVCenter
-                echoMode: TextInput.Password
-                color: Theme.text
-                font.family: Theme.font
-                font.pixelSize: Theme.fontSizeSmall
-                selectionColor: Theme.blue
-                clip: true
-                onAccepted: if (text.length > 0) wifi.connect({ ssid: wifi.pendingSsid, security: "secured" }, text)
-            }
-        }
-        Row {
-            width: parent.width
-            spacing: 8
-            Rectangle {
-                width: (parent.width - 8) / 2
-                height: 30
-                radius: 8
-                color: connMa.containsMouse ? Theme.blue : Theme.surface1
-                Text {
-                    anchors.centerIn: parent
-                    text: "Connect"
-                    color: connMa.containsMouse ? Theme.crust : Theme.text
-                    font.family: Theme.font
-                    font.pixelSize: Theme.fontSizeSmall
-                    font.bold: true
-                }
-                MouseArea {
-                    id: connMa
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: if (pwInput.text.length > 0) wifi.connect({ ssid: wifi.pendingSsid, security: "secured" }, pwInput.text)
-                }
-            }
-            Rectangle {
-                width: (parent.width - 8) / 2
-                height: 30
-                radius: 8
-                color: cancMa.containsMouse ? Theme.surface2 : Theme.surface1
-                Text {
-                    anchors.centerIn: parent
-                    text: "Cancel"
-                    color: Theme.text
-                    font.family: Theme.font
-                    font.pixelSize: Theme.fontSizeSmall
-                }
-                MouseArea {
-                    id: cancMa
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: { wifi.pendingSsid = ""; wifi.status = ""; pwInput.text = ""; }
-                }
-            }
-        }
-    }
+            border.color: Theme.surface1
+            implicitHeight: pwCol.implicitHeight + Theme.popupPad * 2
 
-    onNeedsPasswordChanged: {
-        if (needsPassword) { pwInput.text = ""; pwInput.forceActiveFocus(); }
+            Column {
+                id: pwCol
+                x: Theme.popupPad
+                y: Theme.popupPad
+                width: parent.width - Theme.popupPad * 2
+                spacing: 10
+
+                Row {
+                    width: parent.width
+                    spacing: 9
+                    Text {
+                        text: Theme.icons.lock
+                        color: Theme.blue
+                        font.family: Theme.font
+                        font.pixelSize: Theme.iconSizeLarge
+                        anchors.verticalCenter: parent.verticalCenter
+                    }
+                    Text {
+                        width: parent.width - 40
+                        text: wifi.pendingSsid
+                        color: Theme.text
+                        font.family: Theme.font
+                        font.pixelSize: Theme.fontSizeLarge
+                        font.bold: true
+                        elide: Text.ElideRight
+                        anchors.verticalCenter: parent.verticalCenter
+                    }
+                }
+
+                Rectangle {
+                    width: parent.width
+                    height: 36
+                    radius: 9
+                    color: Theme.surface0
+                    border.width: 1
+                    border.color: pwField.activeFocus ? Theme.blue : Theme.surface1
+                    TextInput {
+                        id: pwField
+                        anchors.fill: parent
+                        anchors.leftMargin: 12
+                        anchors.rightMargin: 12
+                        verticalAlignment: TextInput.AlignVCenter
+                        echoMode: TextInput.Password
+                        color: Theme.text
+                        font.family: Theme.font
+                        font.pixelSize: Theme.fontSizeSmall
+                        selectionColor: Theme.blue
+                        selectByMouse: true
+                        clip: true
+                        focus: true
+                        onAccepted: if (text.length > 0) wifi.connect({ ssid: wifi.pendingSsid, security: "secured" }, text)
+                        Keys.onEscapePressed: { wifi.pendingSsid = ""; wifi.status = ""; }
+                    }
+                }
+
+                Text {
+                    width: parent.width
+                    visible: wifi.status.startsWith("Failed") || wifi.status.startsWith("Password")
+                    text: wifi.status
+                    color: Theme.red
+                    font.family: Theme.font
+                    font.pixelSize: Theme.fontSizeSmall
+                    wrapMode: Text.WordWrap
+                }
+
+                Row {
+                    width: parent.width
+                    spacing: 8
+                    Rectangle {
+                        width: (parent.width - 8) / 2
+                        height: 32
+                        radius: 8
+                        color: dConn.containsMouse ? Theme.blue : Theme.surface1
+                        Text {
+                            anchors.centerIn: parent
+                            text: "Connect"
+                            color: dConn.containsMouse ? Theme.crust : Theme.text
+                            font.family: Theme.font
+                            font.pixelSize: Theme.fontSizeSmall
+                            font.bold: true
+                        }
+                        MouseArea {
+                            id: dConn
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: if (pwField.text.length > 0) wifi.connect({ ssid: wifi.pendingSsid, security: "secured" }, pwField.text)
+                        }
+                    }
+                    Rectangle {
+                        width: (parent.width - 8) / 2
+                        height: 32
+                        radius: 8
+                        color: dCanc.containsMouse ? Theme.surface2 : Theme.surface1
+                        Text {
+                            anchors.centerIn: parent
+                            text: "Cancel"
+                            color: Theme.text
+                            font.family: Theme.font
+                            font.pixelSize: Theme.fontSizeSmall
+                        }
+                        MouseArea {
+                            id: dCanc
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: { wifi.pendingSsid = ""; wifi.status = ""; }
+                        }
+                    }
+                }
+            }
+        }
     }
 }
