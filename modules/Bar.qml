@@ -20,8 +20,9 @@ PanelWindow {
     }
 
     implicitHeight: Theme.barHeight
-    // Reserve the bar's height + top gap so windows don't draw underneath.
-    exclusiveZone: Theme.barHeight + Theme.barMargin
+    // Reserve exactly the bar's height. The compositor already accounts for the
+    // top margin, so windows sit flush against the bar's bottom edge.
+    exclusiveZone: Theme.barHeight
 
     // The window itself is transparent; the rounded card is drawn inside.
     color: "transparent"
