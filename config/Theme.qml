@@ -41,8 +41,9 @@ Singleton {
 
     // --- Bar geometry ---
     readonly property int   barHeight:   40
-    readonly property int   barMargin:   6      // gap from screen edges (floating look)
-    readonly property int   barRadius:   17
+    readonly property int   barMargin:   6      // gap from top screen edge (floating look)
+    readonly property int   barMarginH:  30     // gap from left/right edges (matches Hyprland gaps)
+    readonly property int   barRadius:   3      // matches Hyprland rounding = 3
     readonly property int   pillHeight:  34
     readonly property int   pillRadius:  17
     readonly property int   gap:         7      // spacing between widgets

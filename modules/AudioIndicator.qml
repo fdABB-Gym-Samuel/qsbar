@@ -10,6 +10,7 @@ Pill {
     accent: AudioService.muted ? Theme.overlay0 : Theme.sky
     labelColor: AudioService.muted ? Theme.subtext0 : Theme.text
     icon: Theme.volumeIcon(AudioService.volume, AudioService.muted)
+    iconSize: AudioService.muted ? Theme.iconSizeBattery : Theme.iconSize  // muted glyph renders large — shrink it
     label: AudioService.muted ? "muted" : Math.round(AudioService.volume * 100) + "%"
     active: popup.isOpen
 

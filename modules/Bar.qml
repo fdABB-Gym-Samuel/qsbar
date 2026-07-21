@@ -32,7 +32,7 @@ Scope {
     PanelWindow {
         screen: bar.screen
         anchors { top: true; left: true; right: true }
-        margins { top: Theme.barMargin; left: Theme.barMargin; right: Theme.barMargin }
+        margins { top: Theme.barMargin; left: Theme.barMarginH; right: Theme.barMarginH }
         implicitHeight: Theme.barHeight
         exclusiveZone: Theme.barHeight
         color: "transparent"
@@ -56,9 +56,9 @@ Scope {
         Item {
             id: card
             clip: true
-            x:      bar.expanded ? Math.round((bar.screen.width - bar.sq) / 2)  : Theme.barMargin
+            x:      bar.expanded ? Math.round((bar.screen.width - bar.sq) / 2)  : Theme.barMarginH
             y:      bar.expanded ? Math.round((bar.screen.height - bar.sq) / 2) : Theme.barMargin
-            width:  bar.expanded ? bar.sq : (bar.screen.width - 2 * Theme.barMargin)
+            width:  bar.expanded ? bar.sq : (bar.screen.width - 2 * Theme.barMarginH)
             height: bar.expanded ? bar.sq : Theme.barHeight
 
             Behavior on x      { NumberAnimation { duration: Theme.morph; easing.type: Easing.InOutQuart } }
@@ -83,7 +83,7 @@ Scope {
             // card morphs; the card clips it when the card is smaller.
             Item {
                 id: barLayer
-                width: bar.screen.width - 2 * Theme.barMargin
+                width: bar.screen.width - 2 * Theme.barMarginH
                 height: Theme.barHeight
                 anchors.centerIn: parent
                 opacity: bar.expanded ? 0 : 1
