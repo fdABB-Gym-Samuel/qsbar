@@ -104,6 +104,8 @@ Singleton {
         router:     String.fromCodePoint(0xf11e0),  // router-network
         signal:     String.fromCodePoint(0xf091c),  // signal
         lock:       String.fromCodePoint(0xf033e),  // lock
+        account:    String.fromCodePoint(0xf0004),  // account (username field)
+        web:        String.fromCodePoint(0xf059f),  // web (captive-portal sign-in)
         check:      String.fromCodePoint(0xf012c),  // check
         refresh:    String.fromCodePoint(0xf0450),  // refresh
         close:      String.fromCodePoint(0xf0156),  // close

@@ -15,6 +15,10 @@ Singleton {
     property string ssid: ""
     property int    signalPct: 0
     property string gateway: ""
+    // NetworkManager connectivity: "full" | "portal" | "limited" | "none" | "unknown".
+    // "portal" means a captive portal (web sign-in) stands between us and the net.
+    property string connectivity: "unknown"
+    readonly property bool captivePortal: connectivity === "portal"
 
     readonly property string script: `
 iface=$(ip route show default 2>/dev/null | awk '{print $5; exit}')
@@ -29,6 +33,9 @@ if [ -d "/sys/class/net/$iface/wireless" ]; then
 else
   echo "state=eth"
 fi
+if command -v nmcli >/dev/null 2>&1; then
+  echo "conn=$(nmcli -t networking connectivity 2>/dev/null)"
+fi
 `
 
     Process {
@@ -37,7 +44,7 @@ fi
         stdout: StdioCollector {
             id: collector
             onStreamFinished: {
-                let st = "disconnected", ifc = "", ip4 = "", ss = "", sig = 0, gw = "";
+                let st = "disconnected", ifc = "", ip4 = "", ss = "", sig = 0, gw = "", conn = "unknown";
                 for (const line of collector.text.trim().split("\n")) {
                     const i = line.indexOf("=");
                     if (i < 0) continue;
@@ -48,9 +55,11 @@ fi
                     else if (k === "ssid") ss = v;
                     else if (k === "signal") sig = Math.round(Math.min(100, (Number(v) / 70) * 100));
                     else if (k === "gw") gw = v;
+                    else if (k === "conn") conn = v || "unknown";
                 }
                 root.netState = st; root.iface = ifc; root.ip = ip4;
                 root.ssid = ss; root.signalPct = sig; root.gateway = gw;
+                root.connectivity = conn;
             }
         }
     }

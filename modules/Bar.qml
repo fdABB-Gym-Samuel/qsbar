@@ -24,9 +24,14 @@ Scope {
     readonly property var hlMonitor: Hyprland.monitorFor(bar.screen)
     readonly property var activeWs: hlMonitor ? hlMonitor.activeWorkspace : null
     readonly property int windowCount: (activeWs && activeWs.toplevels) ? activeWs.toplevels.values.length : 0
+    // A shown scratchpad (special workspace) overlays the normal one with real,
+    // visible windows, so the dashboard must collapse to the bar for it too —
+    // even when the underlying workspace is empty. HyprSpecial tracks visibility
+    // live (Quickshell 0.3.0 doesn't parse the special-workspace events itself).
+    readonly property bool specialShown: hlMonitor ? HyprSpecial.shownFor(hlMonitor.name) !== "" : false
     // Expand only when we can actually see the workspace is empty. Without the
     // Hyprland integration (activeWs null) we degrade to the normal bar.
-    readonly property bool expanded: activeWs !== null && windowCount === 0
+    readonly property bool expanded: activeWs !== null && windowCount === 0 && !specialShown
 
     // ----- Static reserver: never moves, so it never jostles other windows -----
     PanelWindow {
