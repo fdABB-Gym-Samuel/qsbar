@@ -1,10 +1,10 @@
 import QtQuick
 import CatppuccinBar
 
-// A bar item. Declare the contract properties you use as plain properties;
-// the bar assigns them after loading.
+// A bar item. `settings`/`pluginId` may be `required` (given at creation);
+// `screen`/`expanded` must be plain properties (bound after loading).
 Pill {
-    property var settings: ({})
+    required property var settings
     property string pluginId: ""
 
     icon: Theme.icons.check

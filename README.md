@@ -142,8 +142,10 @@ packages.${system}.default = catppuccin-bar.lib.mkPlugin pkgs {
 };
 ```
 
-**Contract.** After loading a bar item or tile, the bar assigns these if the
-component declares them. Declare them as plain properties, **not** `required`:
+**Contract.** The bar gives bar items and tiles these properties if they
+declare them. `settings` and `pluginId` are set when the component is created
+(already there in `Component.onCompleted`; they may be `required`); `screen`
+and `expanded` are bound right after, so declare those as plain properties:
 
 | Property    | Type   | Meaning |
 |-------------|--------|---------|

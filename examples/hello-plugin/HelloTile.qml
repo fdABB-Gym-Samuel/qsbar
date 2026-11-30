@@ -7,6 +7,7 @@ StatTile {
     property bool expanded: false
 
     onSettingsChanged: console.log("hello plugin: tile settings greeting=" + settings.greeting)
+    Component.onCompleted: console.log("hello plugin: tile onCompleted greeting=" + settings.greeting)
 
     icon: Theme.icons.check
     label: "Hello"

@@ -25,12 +25,12 @@ Loader {
                 + (kind === "bar" ? "bar item" : "dashboard tile") + "; skipping it");
             return;
         }
-        source = resolved.url;
+        // settings/pluginId as initial properties, so they are set before the
+        // component's Component.onCompleted runs.
+        setSource(resolved.url, { settings: resolved.settings, pluginId: resolved.pluginId });
     }
 
     onLoaded: {
-        if ("settings" in item) item.settings = resolved.settings;
-        if ("pluginId" in item) item.pluginId = resolved.pluginId;
         if ("screen" in item) item.screen = Qt.binding(() => slot.screen);
         if ("expanded" in item) item.expanded = Qt.binding(() => slot.expanded);
     }

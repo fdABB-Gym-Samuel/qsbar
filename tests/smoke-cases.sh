@@ -62,4 +62,10 @@ for mode in bar dashboard; do
   expect_log "$out/wrongtypes-$mode/new/$mode.log" 'catppuccin-bar: config has the wrong type at bar.right, dashboard.tiles, plugins' "wrong types warned ($mode)"
 done
 
+
+# 7. Contract properties exist before Component.onCompleted (plugins start work there).
+expect_log "$out/hello/dashboard.log" 'hello plugin: root onCompleted greeting=Hej id=hello' "root has settings at onCompleted"
+expect_log "$out/hello/dashboard.log" 'hello plugin: tile onCompleted greeting=Hej' "tile has settings at onCompleted"
+if grep -q 'onCompleted greeting=undefined' "$out/hello/dashboard.log"; then echo "FAIL: a component saw undefined settings at onCompleted"; fail=1; fi
+
 exit $fail

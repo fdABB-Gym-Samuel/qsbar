@@ -8,6 +8,8 @@ Scope {
     property var settings: ({})
     property string pluginId: ""
 
+    Component.onCompleted: console.log("hello plugin: root onCompleted greeting=" + settings.greeting + " id=" + pluginId)
+
     IpcHandler {
         target: "hello"
         function bump(): void { HelloState.count++; }

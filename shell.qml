@@ -34,13 +34,12 @@ ShellRoot {
                         + ": " + component.errorString());
                     return;
                 }
-                instance = component.createObject(shellRoot);
+                // Initial properties: set before the root's Component.onCompleted.
+                instance = component.createObject(shellRoot, { settings: p.settings, pluginId: p.id });
                 if (!instance) {
                     console.error("catppuccin-bar: failed to create " + p.id + " root");
                     return;
                 }
-                if ("settings" in instance) instance.settings = p.settings;
-                if ("pluginId" in instance) instance.pluginId = p.id;
             }
             Component.onDestruction: if (instance) instance.destroy()
         }
