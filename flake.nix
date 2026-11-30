@@ -50,7 +50,7 @@
         {
         default = pkgs.stdenvNoCC.mkDerivation {
           pname = "catppuccin-bar";
-          version = "0.1.0";
+          version = "0.2.0";
           src = ./.;
           dontBuild = true;
           nativeBuildInputs = [ pkgs.makeWrapper ];
@@ -132,7 +132,55 @@
       });
 
       # ---- `nix flake check` ----
-      checks = forAllSystems ({ pkgs, ... }: {
+      checks = forAllSystems ({ pkgs, system }: {
+        # The home-manager module, evaluated with stub home-manager options.
+        hm-eval =
+          let
+            lib = nixpkgs.lib;
+            stubs = {
+              options = {
+                home.packages = lib.mkOption { type = lib.types.listOf lib.types.package; default = [ ]; };
+                fonts.fontconfig.enable = lib.mkOption { type = lib.types.bool; default = false; };
+                systemd.user.services = lib.mkOption { type = lib.types.attrsOf lib.types.anything; default = { }; };
+                assertions = lib.mkOption { type = lib.types.listOf lib.types.anything; default = [ ]; };
+              };
+            };
+            evalHm = barCfg: (lib.evalModules {
+              modules = [
+                self.homeManagerModules.default
+                stubs
+                { _module.args.pkgs = pkgs; programs.catppuccinBar = { enable = true; } // barCfg; }
+              ];
+            }).config;
+
+            hello = self.packages.${system}.hello-plugin;
+            good = evalHm {
+              bar.right = [ "cpu" "hello" ];
+              plugins = [{ package = hello; settings.greeting = "Hej"; }];
+            };
+            bad = evalHm {
+              dashboard.tiles = [
+                { id = "cpu"; col = 0; row = 0; w = 2; h = 2; }
+                { id = "memory"; col = 1; row = 1; w = 2; h = 2; }
+              ];
+            };
+            failing = cfg: map (a: a.message) (lib.filter (a: !a.assertion) cfg.assertions);
+            final = good.programs.catppuccinBar.finalPackage;
+          in
+          assert failing good == [ ];
+          assert lib.any (lib.hasInfix "overlap") (failing bad);
+          assert builtins.elem final good.home.packages;
+          pkgs.runCommand "catppuccin-bar-hm-eval" { } ''
+            set -e
+            wrapper=${final}/bin/catppuccin-bar
+            grep -q CATPPUCCIN_BAR_CONFIG $wrapper
+            grep -q '${hello}/lib/qt-6/qml' $wrapper
+            config=$(grep -o '/nix/store/[^ '"'"'"]*catppuccin-bar.json' $wrapper | head -1)
+            grep -q '"greeting":"Hej"' $config
+            grep -q '${hello}/lib/qt-6/qml/HelloBar/HelloPill.qml' $config
+            touch $out
+          '';
+
         # Validation + runtime config generation (nix/lib.nix), see nix/tests.nix.
         nix-lib =
           let failures = import ./nix/tests.nix { lib = nixpkgs.lib; inherit barLib; };
@@ -172,51 +220,7 @@
 
       # ---- Home Manager module (the main way to use this on a system) ----
       homeModules.default = self.homeManagerModules.default;
-      homeManagerModules.default = { config, lib, pkgs, ... }:
-        let
-          cfg = config.programs.catppuccinBar;
-        in
-        {
-          options.programs.catppuccinBar = {
-            enable = lib.mkEnableOption "the Catppuccin Quickshell bar";
-
-            package = lib.mkOption {
-              type = lib.types.package;
-              default = self.packages.${pkgs.stdenv.hostPlatform.system}.default;
-              defaultText = lib.literalExpression "catppuccin-bar.packages.\${system}.default";
-              description = "The bar package to run.";
-            };
-
-            installFonts = lib.mkOption {
-              type = lib.types.bool;
-              default = true;
-              description = "Install JetBrainsMono Nerd Font (required for the glyphs) and enable fontconfig.";
-            };
-
-            systemd.enable = lib.mkEnableOption "running the bar as a systemd user service bound to graphical-session.target";
-          };
-
-          config = lib.mkIf cfg.enable {
-            home.packages = [ cfg.package ]
-              ++ lib.optional cfg.installFonts pkgs.nerd-fonts.jetbrains-mono;
-
-            fonts.fontconfig.enable = lib.mkIf cfg.installFonts true;
-
-            systemd.user.services.catppuccin-bar = lib.mkIf cfg.systemd.enable {
-              Unit = {
-                Description = "Catppuccin Quickshell bar";
-                PartOf = [ "graphical-session.target" ];
-                After = [ "graphical-session.target" ];
-              };
-              Service = {
-                ExecStart = lib.getExe cfg.package;
-                Restart = "on-failure";
-                RestartSec = 2;
-              };
-              Install.WantedBy = [ "graphical-session.target" ];
-            };
-          };
-        };
+      homeManagerModules.default = import ./nix/hm-module.nix { inherit self barLib; };
 
       # ---- NixOS module (system-wide install of the binary + font) ----
       nixosModules.default = { config, lib, pkgs, ... }:

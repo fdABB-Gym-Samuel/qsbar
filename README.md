@@ -45,20 +45,131 @@ nix run github:<you>/quickshell-bar
 ## Develop / customise live
 
 ```sh
-nix develop        # drops you in a shell with quickshell + the Nerd Font + qmllint
+nix develop        # quickshell, the Nerd Font, qmllint and the test tools
 qs -p .            # launch the bar; edits hot-reload instantly
 ```
 
 All colours, sizes, fonts, animation timings and the icon set live in
-[`config/Theme.qml`](config/Theme.qml) — change a value and the bar reloads live.
-Each widget is its own file in [`modules/`](modules); remove one from the row in
-[`modules/Bar.qml`](modules/Bar.qml) to drop it.
+[`CatppuccinBar/Theme.qml`](CatppuccinBar/Theme.qml) — change a value and the bar
+reloads live. Each built-in widget is a bar item and a dashboard tile in
+[`builtins/`](builtins).
 
-Lint after edits:
+To try a layout without rebuilding, copy `dev-config.example.json` to
+`dev-config.json` (gitignored) and edit it; keys you leave out come from
+`defaults.json`. `CATPPUCCIN_BAR_FORCE=dashboard qs -p .` (or `=bar`) pins the
+mode, so you can look at the dashboard with windows open.
+
+Tests:
 
 ```sh
-qmllint -I "$(nix eval --raw nixpkgs#quickshell)/lib/qt-6/qml" -I . shell.qml modules/*.qml
+nix flake check                         # Nix validation, layout math, home-manager module, QML imports
+scripts/regress.sh <git-ref> dashboard /tmp/out   # screenshot diff vs. a commit (headless sway)
+tests/smoke-cases.sh <git-ref> /tmp/out           # broken plugin / bad config / example plugin
 ```
+
+## Configure the layout
+
+Everything is optional; the defaults are the bar shown above.
+
+```nix
+programs.catppuccinBar = {
+  enable = true;
+
+  # Top bar: built-ins are clock cpu memory network bluetooth volume battery.
+  bar = {
+    left   = [ ];
+    center = [ "clock" ];
+    right  = [ "cpu" "memory" "network" "bluetooth" "volume" "battery" ];
+  };
+
+  # Dashboard (shown when the workspace is empty): a grid of tiles.
+  dashboard = {
+    width = 380; height = 380;   # pixels
+    columns = 12; rows = 10;     # cell size follows from these and the gap
+    gap = 10;
+    tiles = [
+      { id = "clock";     col = 0; row = 0; w = 8; h = 4;
+        ifHidden = { tile = "bluetooth"; w = 12; }; }   # widen when there is no Bluetooth
+      { id = "bluetooth"; col = 8; row = 0; w = 4; h = 4; }
+      { id = "cpu";       col = 0; row = 4; w = 4; h = 3; }
+      { id = "memory";    col = 4; row = 4; w = 4; h = 3; }
+      { id = "network";   col = 8; row = 4; w = 4; h = 3; }
+      { id = "volume";    col = 0; row = 7; w = 6; h = 3;
+        ifHidden = { tile = "battery"; w = 12; }; }     # widen on machines without a battery
+      { id = "battery";   col = 6; row = 7; w = 6; h = 3; }
+    ];
+  };
+};
+```
+
+A tile that hides itself (Bluetooth with no adapter, battery on a desktop)
+leaves its cells empty unless another tile claims them with `ifHidden`.
+Overlapping tiles, tiles off the grid, unknown names and the like fail at
+`nixos-rebuild` / `home-manager switch` with a message naming the entry.
+
+## Plugins
+
+A plugin is a Nix package that adds bar items, dashboard tiles and/or a
+once-per-shell root object. Add it with its settings, then place its items
+like built-ins — `"<id>"` for its default item, `"<id>/<name>"` for others:
+
+```nix
+programs.catppuccinBar = {
+  plugins = [
+    { package = inputs.some-plugin.packages.${pkgs.system}.default;
+      settings = { greeting = "Hej"; }; }
+  ];
+  bar.right = [ "cpu" "memory" "network" "volume" "hello" ];
+};
+```
+
+### Writing a plugin
+
+A plugin is a directory that is a QML module (it has a `qmldir`), built with
+`lib.mkPlugin`. See [`examples/hello-plugin`](examples/hello-plugin) and its
+`hello-plugin` package in `flake.nix`.
+
+```nix
+packages.${system}.default = catppuccin-bar.lib.mkPlugin pkgs {
+  pname = "my-plugin";
+  src = ./.;                       # contains qmldir + the files below
+  id = "mine";                     # lowercase letters, digits, "-"
+  qmlModule = "MyPlugin";          # the `module` line of your qmldir
+  barItems.default = "MyPill.qml"; # bar items, by name
+  tiles.default = "MyTile.qml";    # dashboard tiles, by name
+  root = "MyRoot.qml";             # optional: created once per shell
+  runtimeInputs = [ pkgs.jq ];     # optional: programs your QML runs
+};
+```
+
+**Contract.** After loading a bar item or tile, the bar assigns these if the
+component declares them. Declare them as plain properties, **not** `required`:
+
+| Property    | Type   | Meaning |
+|-------------|--------|---------|
+| `settings`  | var    | Your `settings` from home-manager |
+| `pluginId`  | string | Your plugin id |
+| `screen`    | var    | The monitor this instance is on (bar items and tiles) |
+| `expanded`  | bool   | Whether that monitor shows the dashboard (bar items and tiles) |
+
+The root object gets `settings` and `pluginId`. It is the place for floating
+windows, `IpcHandler`s (bind them to keys in your compositor with
+`qs ipc call <target> <function>`) and background processes.
+
+- Bar items size themselves (`implicitWidth`; height `Theme.pillHeight`) and
+  may set `visible: false` to drop out — separators adjust.
+- Tiles are sized by the grid and may hide themselves too.
+- Tiles get mouse input only (the dashboard never takes keyboard focus). For
+  keyboard interaction, open your own window from the root.
+- Put shared state in a `singleton` of your module: every pill and tile, on
+  every monitor, sees the same instance.
+- If your component fails to load, the bar logs it and leaves the slot empty.
+
+**Stable API** (`import CatppuccinBar`): `Theme`, `PopupManager`, `Config`
+and the components `Tile`, `StatTile`, `Pill`, `DetailPopup`, `PopupRow`,
+`Meter`, `Spinner`, `Separator`. The services (`SysInfo`, `NetInfo`,
+`AudioService`, `BluetoothService`, `HyprSpecial`) are importable but
+internal and may change.
 
 ## Install on a system
 
@@ -115,7 +226,7 @@ Then start it from your compositor (`exec-once = catppuccin-bar`).
 - **Compositor:** any `wlr-layer-shell` Wayland compositor (Hyprland, Sway, river, …).
   The bar is compositor-agnostic — nothing is Hyprland-specific.
 - **Font:** a Nerd Font for the glyphs. The flake installs *JetBrainsMono Nerd Font*;
-  if you use your own, set `Theme.font` in `config/Theme.qml`.
+  if you use your own, set `Theme.font` in `CatppuccinBar/Theme.qml`.
 - **Runtime tools** (bundled into the packaged binary's `PATH`): `ip` (iproute2) for
   the network status, `iwgetid` (wireless-tools, optional) for the Wi-Fi SSID,
   `nmcli` (NetworkManager) for Wi-Fi management, and coreutils. Network *status*
@@ -127,17 +238,20 @@ Then start it from your compositor (`exec-once = catppuccin-bar`).
 ## Layout of this repo
 
 ```
-shell.qml              entry point — one Bar per monitor
-config/Theme.qml       Catppuccin Mocha palette, sizing/typography tokens, icon set
-components/Pill.qml    reusable rounded icon+label chip (emits clicked/wheel)
-components/DetailPopup.qml   styled popup card anchored under a widget
-components/Meter.qml   slim progress bar used in popups
-components/PopupRow.qml label/value row used in popups
-modules/Bar.qml        the floating panel; arranges the sections
-modules/Clock.qml      clock + date
-modules/ResourceMonitor.qml  CPU + RAM pills + system popup (/proc, ps)
-modules/NetworkIndicator.qml network status + details popup (default route)
-modules/AudioIndicator.qml   PipeWire sink volume + controls popup
-modules/BatteryIndicator.qml UPower battery + details popup
-flake.nix              dev shell, package, HM module, NixOS module
+shell.qml              entry point: one Bar per monitor, plus plugin roots
+defaults.json          default layout (read by Nix and QML)
+builtins.json          built-in item/tile names -> files
+builtins/              built-in bar items (*Item.qml) and dashboard tiles (*Tile.qml)
+CatppuccinBar/         the `CatppuccinBar` QML module: Theme, Config, services,
+                       shared components (Pill, Tile, StatTile, DetailPopup, …)
+                       and layout.mjs (pure layout math)
+modules/Bar.qml        the floating panel that morphs into the dashboard
+modules/BarSection.qml one section of the top bar (items + separators)
+modules/DashboardGrid.qml  the dashboard grid
+modules/SlotLoader.qml loads an item/tile by name and applies the contract
+nix/lib.nix            validation and runtime-config generation
+nix/hm-module.nix      the home-manager module
+examples/hello-plugin  example plugin
+scripts/, tests/       headless screenshot tests and unit tests
+flake.nix              dev shell, packages, lib, modules, checks
 ```

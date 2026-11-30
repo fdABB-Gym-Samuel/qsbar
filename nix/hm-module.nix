@@ -1,0 +1,153 @@
+# Home Manager module: programs.catppuccinBar.
+# Turns the layout and plugin options into a JSON file (nix/lib.nix
+# mkRuntimeConfig) and wraps the bar so it reads it.
+{ self, barLib }:
+{ config, lib, pkgs, ... }:
+let
+  cfg = config.programs.catppuccinBar;
+  inherit (lib) mkOption types;
+  d = barLib.defaults;
+
+  refList = default: description: mkOption {
+    type = types.listOf types.str;
+    inherit default description;
+  };
+
+  geometry = {
+    col = mkOption { type = types.ints.unsigned; description = "Left column (0-based)."; };
+    row = mkOption { type = types.ints.unsigned; description = "Top row (0-based)."; };
+    w = mkOption { type = types.int; description = "Width in columns."; };
+    h = mkOption { type = types.int; description = "Height in rows."; };
+  };
+
+  optionalGeometry = lib.mapAttrs
+    (_: o: mkOption { type = types.nullOr o.type; default = null; description = "${o.description} Omit to keep the tile's own."; })
+    geometry;
+
+  tileType = types.submodule {
+    options = geometry // {
+      id = mkOption {
+        type = types.str;
+        description = ''A built-in ("clock", "cpu", …), a plugin id, or "<plugin>/<name>".'';
+      };
+      ifHidden = mkOption {
+        type = types.nullOr (types.submodule {
+          options = optionalGeometry // {
+            tile = mkOption { type = types.str; description = "The tile whose hiding triggers this geometry."; };
+          };
+        });
+        default = null;
+        description = "Geometry to use while another tile is hidden (e.g. take over its space).";
+      };
+    };
+  };
+
+  pluginType = types.submodule {
+    options = {
+      package = mkOption {
+        type = types.package;
+        description = "A plugin package (one with passthru.catppuccinBarPlugin, e.g. built with catppuccin-bar.lib.mkPlugin).";
+      };
+      settings = mkOption {
+        type = types.attrsOf types.anything;
+        default = { };
+        description = "Passed to the plugin's components as `settings` (as JSON).";
+      };
+    };
+  };
+
+  layout = { inherit (cfg) bar dashboard plugins; };
+
+  runtimeConfig = pkgs.writeText "catppuccin-bar.json" (builtins.toJSON (barLib.mkRuntimeConfig layout));
+
+  metas = map (p: barLib.pluginMeta p.package) cfg.plugins;
+
+  finalPackage = pkgs.symlinkJoin {
+    name = "catppuccin-bar-configured";
+    paths = [ cfg.package ];
+    nativeBuildInputs = [ pkgs.makeWrapper ];
+    postBuild = ''
+      wrapProgram $out/bin/catppuccin-bar \
+        --set CATPPUCCIN_BAR_CONFIG ${runtimeConfig} \
+        ${lib.concatMapStringsSep " " (p: "--prefix QML_IMPORT_PATH : ${p.package}/lib/qt-6/qml") cfg.plugins} \
+        --prefix PATH : ${lib.makeBinPath (lib.concatMap (m: m.runtimeInputs or [ ]) metas)}
+    '';
+    meta.mainProgram = "catppuccin-bar";
+  };
+in
+{
+  options.programs.catppuccinBar = {
+    enable = lib.mkEnableOption "the Catppuccin Quickshell bar";
+
+    package = mkOption {
+      type = types.package;
+      default = self.packages.${pkgs.stdenv.hostPlatform.system}.default;
+      defaultText = lib.literalExpression "catppuccin-bar.packages.\${system}.default";
+      description = "The bar package to run (before layout and plugins are applied).";
+    };
+
+    finalPackage = mkOption {
+      type = types.package;
+      readOnly = true;
+      default = finalPackage;
+      defaultText = lib.literalMD "`package` wrapped with the layout and plugins";
+      description = "The bar as installed: `package` wrapped with your layout and plugins.";
+    };
+
+    installFonts = mkOption {
+      type = types.bool;
+      default = true;
+      description = "Install JetBrainsMono Nerd Font (required for the glyphs) and enable fontconfig.";
+    };
+
+    systemd.enable = lib.mkEnableOption "running the bar as a systemd user service bound to graphical-session.target";
+
+    bar = {
+      left = refList d.bar.left "Items on the left of the top bar, in order.";
+      center = refList d.bar.center "Items in the center of the top bar, in order.";
+      right = refList d.bar.right "Items on the right of the top bar, in order.";
+    };
+
+    dashboard = {
+      width = mkOption { type = types.ints.positive; default = d.dashboard.width; description = "Dashboard width in pixels."; };
+      height = mkOption { type = types.ints.positive; default = d.dashboard.height; description = "Dashboard height in pixels."; };
+      columns = mkOption { type = types.ints.positive; default = d.dashboard.columns; description = "Grid columns."; };
+      rows = mkOption { type = types.ints.positive; default = d.dashboard.rows; description = "Grid rows."; };
+      gap = mkOption { type = types.ints.unsigned; default = d.dashboard.gap; description = "Pixels between tiles."; };
+      tiles = mkOption {
+        type = types.listOf tileType;
+        default = d.dashboard.tiles;
+        description = "Dashboard tiles and where they sit on the grid.";
+      };
+    };
+
+    plugins = mkOption {
+      type = types.listOf pluginType;
+      default = [ ];
+      description = "Plugins that can provide bar items, dashboard tiles and a root object.";
+    };
+  };
+
+  config = lib.mkIf cfg.enable {
+    assertions = map (message: { assertion = false; inherit message; }) (barLib.validate layout);
+
+    home.packages = [ cfg.finalPackage ]
+      ++ lib.optional cfg.installFonts pkgs.nerd-fonts.jetbrains-mono;
+
+    fonts.fontconfig.enable = lib.mkIf cfg.installFonts true;
+
+    systemd.user.services.catppuccin-bar = lib.mkIf cfg.systemd.enable {
+      Unit = {
+        Description = "Catppuccin Quickshell bar";
+        PartOf = [ "graphical-session.target" ];
+        After = [ "graphical-session.target" ];
+      };
+      Service = {
+        ExecStart = lib.getExe cfg.finalPackage;
+        Restart = "on-failure";
+        RestartSec = 2;
+      };
+      Install.WantedBy = [ "graphical-session.target" ];
+    };
+  };
+}
