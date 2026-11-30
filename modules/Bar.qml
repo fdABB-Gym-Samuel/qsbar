@@ -3,7 +3,6 @@ import Quickshell.Hyprland
 import QtQuick
 import QtQuick.Layouts
 import CatppuccinBar
-import "../builtins"
 
 // One scope per monitor holding two layer surfaces:
 //   1. a static, invisible "reserver" that always holds the bar's strip, and
@@ -18,7 +17,9 @@ Scope {
     id: bar
 
     property var screen: null
-    readonly property int sq: Theme.expandSize
+    // Expanded dashboard size, from the configured grid.
+    readonly property int dashW: Config.dashboard.width
+    readonly property int dashH: Config.dashboard.height
 
     // --- Is this monitor's active workspace empty? ---
     readonly property var hlMonitor: Hyprland.monitorFor(bar.screen)
@@ -55,7 +56,7 @@ Scope {
         id: win
         screen: bar.screen
         anchors { top: true; left: true; right: true }
-        implicitHeight: bar.screen ? Math.ceil(bar.screen.height / 2 + bar.sq / 2) + Theme.barMargin : bar.sq
+        implicitHeight: bar.screen ? Math.ceil(bar.screen.height / 2 + bar.dashH / 2) + Theme.barMargin : bar.dashH
         exclusionMode: ExclusionMode.Ignore   // reserve nothing; sit above the reserver's strip
         color: "transparent"
         mask: Region { item: card }           // only the visible card is interactive
@@ -65,10 +66,10 @@ Scope {
         Item {
             id: card
             clip: true
-            x:      bar.expanded ? Math.round((bar.screen.width - bar.sq) / 2)  : Theme.barMarginH
-            y:      bar.expanded ? Math.round((bar.screen.height - bar.sq) / 2) : Theme.barMargin
-            width:  bar.expanded ? bar.sq : (bar.screen.width - 2 * Theme.barMarginH)
-            height: bar.expanded ? bar.sq : Theme.barHeight
+            x:      bar.expanded ? Math.round((bar.screen.width - bar.dashW) / 2)  : Theme.barMarginH
+            y:      bar.expanded ? Math.round((bar.screen.height - bar.dashH) / 2) : Theme.barMargin
+            width:  bar.expanded ? bar.dashW : (bar.screen.width - 2 * Theme.barMarginH)
+            height: bar.expanded ? bar.dashH : Theme.barHeight
 
             Behavior on x      { NumberAnimation { duration: Theme.morph; easing.type: Easing.InOutQuart } }
             Behavior on y      { NumberAnimation { duration: Theme.morph; easing.type: Easing.InOutQuart } }
@@ -99,36 +100,38 @@ Scope {
                 visible: opacity > 0
                 Behavior on opacity { NumberAnimation { duration: Theme.anim } }
 
-                ClockItem {
-                    anchors.centerIn: parent
+                BarSection {
+                    anchors.left: parent.left
+                    anchors.leftMargin: 12
+                    anchors.verticalCenter: parent.verticalCenter
+                    refs: Config.bar.left
+                    screen: bar.screen
+                    expanded: bar.expanded
                 }
 
-                RowLayout {
+                BarSection {
+                    anchors.centerIn: parent
+                    refs: Config.bar.center
+                    screen: bar.screen
+                    expanded: bar.expanded
+                }
+
+                BarSection {
                     anchors.right: parent.right
                     anchors.rightMargin: 12
                     anchors.verticalCenter: parent.verticalCenter
-                    spacing: Theme.gap
-
-                    CpuItem {}
-                    Separator {}
-                    MemoryItem {}
-                    Separator {}
-                    NetworkItem {}
-                    Separator { visible: bluetooth.visible }
-                    BluetoothItem { id: bluetooth }
-                    Separator {}
-                    VolumeItem {}
-                    Separator { visible: battery.visible }
-                    BatteryItem { id: battery }
+                    refs: Config.bar.right
+                    screen: bar.screen
+                    expanded: bar.expanded
                 }
             }
 
-            // ----- Expanded square dashboard -----
-            // Fixed at the square's size and centered; clipped by the card while
-            // the card is smaller than the square.
-            Dashboard {
-                width: bar.sq
-                height: bar.sq
+            // ----- Expanded dashboard -----
+            // Fixed at the configured size and centered; clipped by the card while
+            // the card is smaller than the dashboard.
+            DashboardGrid {
+                screen: bar.screen
+                expanded: bar.expanded
                 anchors.centerIn: parent
                 opacity: bar.expanded ? 1 : 0
                 visible: opacity > 0

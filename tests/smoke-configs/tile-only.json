@@ -1,0 +1,6 @@
+{
+  "bar": { "left": ["notile"] },
+  "plugins": [
+    { "id": "notile", "barItems": {}, "tiles": { "default": "/nonexistent/T.qml" }, "root": null, "settings": {} }
+  ]
+}

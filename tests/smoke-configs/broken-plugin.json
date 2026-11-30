@@ -1,0 +1,6 @@
+{
+  "bar": { "right": ["cpu", "memory", "network", "bluetooth", "volume", "battery", "ghost"] },
+  "plugins": [
+    { "id": "ghost", "barItems": { "default": "/nonexistent/Ghost.qml" }, "tiles": {}, "root": null, "settings": {} }
+  ]
+}

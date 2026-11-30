@@ -49,9 +49,7 @@ Singleton {
     readonly property int   gap:         7      // spacing between widgets
     readonly property real  barOpacity:  0.92   // translucency of the bar background
 
-    // --- Expanded "square" dashboard (shown when the workspace is empty) ---
-    readonly property int   expandSize:   380    // side of the centered square
-    readonly property int   tileGap:      10     // transparent gap between tiles
+    // --- Expanded dashboard tiles (size and grid come from Config.dashboard) ---
     readonly property int   tileRadius:   20
     readonly property int   tilePad:      12     // inner padding of a tile
     readonly property real  tileOpacity:  0.90   // translucency of a tile

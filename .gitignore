@@ -6,3 +6,6 @@ result-*
 .direnv/
 .qmlls.ini
 *.swp
+
+# Local layout for `qs -p .` (see dev-config.example.json)
+dev-config.json

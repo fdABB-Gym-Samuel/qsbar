@@ -6,6 +6,7 @@ singleton NetInfo 1.0 NetInfo.qml
 singleton HyprSpecial 1.0 HyprSpecial.qml
 singleton AudioService 1.0 AudioService.qml
 singleton BluetoothService 1.0 BluetoothService.qml
+singleton Config 1.0 Config.qml
 BatteryPopup 1.0 BatteryPopup.qml
 BluetoothPopup 1.0 BluetoothPopup.qml
 CpuPopup 1.0 CpuPopup.qml

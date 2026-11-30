@@ -1,0 +1,12 @@
+{
+  "bar": { "left": ["clock"], "center": [], "right": ["volume", "cpu"] },
+  "dashboard": {
+    "width": 500, "height": 300, "columns": 4, "rows": 2, "gap": 12,
+    "tiles": [
+      { "id": "cpu",    "col": 0, "row": 0, "w": 1, "h": 2 },
+      { "id": "clock",  "col": 1, "row": 0, "w": 3, "h": 1 },
+      { "id": "memory", "col": 1, "row": 1, "w": 2, "h": 1 },
+      { "id": "volume", "col": 3, "row": 1, "w": 1, "h": 1 }
+    ]
+  }
+}
