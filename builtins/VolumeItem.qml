@@ -6,6 +6,12 @@ import CatppuccinBar
 Pill {
     id: root
 
+    // Item contract: assigned by the bar's loader (see README, "Writing a plugin").
+    property var settings: ({})
+    property var screen: null
+    property bool expanded: false
+    property string pluginId: ""
+
     accent: AudioService.muted ? Theme.overlay0 : Theme.sky
     labelColor: AudioService.muted ? Theme.subtext0 : Theme.text
     icon: Theme.volumeIcon(AudioService.volume, AudioService.muted)

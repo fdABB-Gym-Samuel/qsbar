@@ -3,6 +3,7 @@ import Quickshell.Hyprland
 import QtQuick
 import QtQuick.Layouts
 import CatppuccinBar
+import "../builtins"
 
 // One scope per monitor holding two layer surfaces:
 //   1. a static, invisible "reserver" that always holds the bar's strip, and
@@ -98,7 +99,7 @@ Scope {
                 visible: opacity > 0
                 Behavior on opacity { NumberAnimation { duration: Theme.anim } }
 
-                Clock {
+                ClockItem {
                     anchors.centerIn: parent
                 }
 
@@ -108,15 +109,17 @@ Scope {
                     anchors.verticalCenter: parent.verticalCenter
                     spacing: Theme.gap
 
-                    ResourceMonitor {}
+                    CpuItem {}
                     Separator {}
-                    NetworkIndicator {}
+                    MemoryItem {}
+                    Separator {}
+                    NetworkItem {}
                     Separator { visible: bluetooth.visible }
-                    BluetoothIndicator { id: bluetooth }
+                    BluetoothItem { id: bluetooth }
                     Separator {}
-                    AudioIndicator {}
+                    VolumeItem {}
                     Separator { visible: battery.visible }
-                    BatteryIndicator { id: battery }
+                    BatteryItem { id: battery }
                 }
             }
 

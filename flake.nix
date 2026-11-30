@@ -149,7 +149,7 @@
           cd ${./.}
           qmllint -I ${pkgs.quickshell}/lib/qt-6/qml -I ${pkgs.qt6.qtdeclarative}/lib/qt-6/qml -I . \
             --import warning \
-            shell.qml modules/*.qml CatppuccinBar/*.qml > $TMPDIR/lint.txt 2>&1 || true
+            shell.qml modules/*.qml builtins/*.qml CatppuccinBar/*.qml > $TMPDIR/lint.txt 2>&1 || true
           if grep -E 'Failed to import' $TMPDIR/lint.txt; then
             echo "qmllint: unresolved imports"; exit 1
           fi

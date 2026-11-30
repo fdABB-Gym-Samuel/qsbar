@@ -6,6 +6,12 @@ import CatppuccinBar
 Pill {
     id: root
 
+    // Item contract: assigned by the bar's loader (see README, "Writing a plugin").
+    property var settings: ({})
+    property var screen: null
+    property bool expanded: false
+    property string pluginId: ""
+
     readonly property string netState: NetInfo.netState   // "wifi" | "eth" | "disconnected"
 
     accent: netState === "disconnected" ? Theme.red : Theme.green
