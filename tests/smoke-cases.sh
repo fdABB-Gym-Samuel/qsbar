@@ -68,4 +68,27 @@ expect_log "$out/hello/dashboard.log" 'hello plugin: root onCompleted greeting=H
 expect_log "$out/hello/dashboard.log" 'hello plugin: tile onCompleted greeting=Hej' "tile has settings at onCompleted"
 if grep -q 'onCompleted greeting=undefined' "$out/hello/dashboard.log"; then echo "FAIL: a component saw undefined settings at onCompleted"; fail=1; fi
 
+
+# 8–9. dev-config.json hot reload (needs a copy of the tree: dev-config.json
+#      lives next to shell.qml). Uses the hello config from case 5.
+tree="$out/hot-tree"
+mkdir -p "$tree"
+(cd "$here" && git ls-files -co --exclude-standard -z | xargs -0 cp --parents -t "$tree")
+sed 's/"greeting":"Hej"/"greeting":"A"/' "$out/hello.json" > "$out/hello-A.json"
+sed 's/"greeting":"Hej"/"greeting":"B"/' "$out/hello.json" > "$out/hello-B.json"
+
+# 8. A plugin added while running appears, with its settings.
+echo '{}' > "$tree/dev-config.json"
+REPO="$tree" HOOK="cp '$out/hello-B.json' '$tree/dev-config.json'" IPC="hello bump" \
+  "$here/scripts/smoke.sh" bar "$out/hot-add" >/dev/null || fail=1
+expect_log "$out/hot-add/bar.log" 'hello plugin: pill onCompleted greeting=B' "plugin added live appears with its settings"
+expect_log "$out/hot-add/bar.log" 'hello plugin: count 1' "plugin added live: its root runs"
+
+# 9. Changing a plugin's settings while running reaches the live pill.
+cp "$out/hello-A.json" "$tree/dev-config.json"
+REPO="$tree" HOOK="cp '$out/hello-B.json' '$tree/dev-config.json'" \
+  "$here/scripts/smoke.sh" bar "$out/hot-settings" >/dev/null || fail=1
+expect_log "$out/hot-settings/bar.log" 'hello plugin: pill (settings|onCompleted) greeting=B' "settings change reaches the pill"
+echo "inspect: $out/hot-add/bar.png (expect 'hi 1' at the right)"
+
 exit $fail

@@ -11,4 +11,6 @@ Pill {
     accent: Theme.pink
     label: "hi " + HelloState.count
     onClicked: HelloState.count++
+    Component.onCompleted: console.log("hello plugin: pill onCompleted greeting=" + settings.greeting)
+    onSettingsChanged: console.log("hello plugin: pill settings greeting=" + settings.greeting)
 }

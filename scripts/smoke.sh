@@ -7,6 +7,7 @@
 # Writes <outdir>/<mode>.png and <outdir>/<mode>.log.
 # Env:
 #   ALLOW=<regex>   error lines matching this are expected (not a failure)
+#   HOOK="<cmd>"    run a shell command while the bar is up (then wait 1.5s)
 #   IPC="<args>"    run `qs -p <repo> ipc call <args>` before the screenshot
 #   WAIT=<seconds>  settle time before the screenshot (default 3)
 #
@@ -76,6 +77,11 @@ qs -p "$repo" >"$log" 2>&1 &
 qs_pid=$!
 sleep "${WAIT:-3}"
 
+if [ -n "${HOOK:-}" ]; then
+  bash -c "$HOOK" >>"$log" 2>&1 || echo "smoke: hook failed" >>"$log"
+  sleep 1.5
+fi
+
 if [ -n "${IPC:-}" ]; then
   # shellcheck disable=SC2086
   qs -p "$repo" ipc call $IPC >>"$log" 2>&1 || echo "smoke: ipc call failed" >>"$log"
@@ -86,7 +92,7 @@ grim "$png"
 kill "$qs_pid" 2>/dev/null || true
 wait "$qs_pid" 2>/dev/null || true
 
-pattern='ERROR|TypeError|ReferenceError|is not a type|module .* is not installed|smoke: ipc call failed'
+pattern='ERROR|TypeError|ReferenceError|is not a type|module .* is not installed|smoke: ipc call failed|smoke: hook failed'
 # The headless session has no PipeWire/DBus; those errors are environmental.
 env_noise='pipewire context'
 bad=$(grep -E "$pattern" "$log" | grep -Ev "$env_noise" || true)
