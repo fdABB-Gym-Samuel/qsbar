@@ -1,0 +1,9 @@
+{
+  "clock": { "bar": "builtins/ClockItem.qml", "tile": "builtins/ClockTile.qml" },
+  "cpu": { "bar": "builtins/CpuItem.qml", "tile": "builtins/CpuTile.qml" },
+  "memory": { "bar": "builtins/MemoryItem.qml", "tile": "builtins/MemoryTile.qml" },
+  "network": { "bar": "builtins/NetworkItem.qml", "tile": "builtins/NetworkTile.qml" },
+  "bluetooth": { "bar": "builtins/BluetoothItem.qml", "tile": "builtins/BluetoothTile.qml" },
+  "volume": { "bar": "builtins/VolumeItem.qml", "tile": "builtins/VolumeTile.qml" },
+  "battery": { "bar": "builtins/BatteryItem.qml", "tile": "builtins/BatteryTile.qml" }
+}

@@ -12,8 +12,30 @@
         inherit system;
         pkgs = import nixpkgs { inherit system; };
       });
+      # Layout defaults, validation and runtime-config generation (pure Nix).
+      barLib = import ./nix/lib.nix { lib = nixpkgs.lib; };
     in
     {
+      # ---- Library: for the home-manager module and for plugin authors ----
+      lib = barLib // {
+        # Build a bar plugin from a directory holding a QML module (with qmldir).
+        #   catppuccin-bar.lib.mkPlugin pkgs { pname; src; id; qmlModule;
+        #     barItems ? {}; tiles ? {}; root ? null; runtimeInputs ? []; }
+        mkPlugin = pkgs: { pname, version ? "0.1.0", src, id, qmlModule
+                         , barItems ? { }, tiles ? { }, root ? null, runtimeInputs ? [ ] }:
+          pkgs.stdenvNoCC.mkDerivation {
+            inherit pname version src;
+            dontBuild = true;
+            installPhase = ''
+              runHook preInstall
+              mkdir -p $out/lib/qt-6/qml/${qmlModule}
+              cp -r ./. $out/lib/qt-6/qml/${qmlModule}/
+              runHook postInstall
+            '';
+            passthru.catppuccinBarPlugin = { inherit id qmlModule barItems tiles root runtimeInputs; };
+          };
+      };
+
       # ---- Runnable package: wraps `qs` to launch this config from the store ----
       packages = forAllSystems ({ pkgs, system }:
         let
@@ -100,6 +122,17 @@
 
       # ---- `nix flake check` ----
       checks = forAllSystems ({ pkgs, ... }: {
+        # Validation + runtime config generation (nix/lib.nix), see nix/tests.nix.
+        nix-lib =
+          let failures = import ./nix/tests.nix { lib = nixpkgs.lib; inherit barLib; };
+          in pkgs.runCommand "catppuccin-bar-nix-lib-tests" { } (
+            if failures == [ ] then "touch $out"
+            else ''
+              echo ${nixpkgs.lib.escapeShellArg (builtins.toJSON failures)}
+              exit 1
+            ''
+          );
+
         # Pure layout logic (CatppuccinBar/layout.mjs).
         layout = pkgs.runCommand "catppuccin-bar-layout-tests" {
           nativeBuildInputs = [ pkgs.nodejs ];

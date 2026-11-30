@@ -1,0 +1,24 @@
+{
+  "bar": {
+    "left": [],
+    "center": ["clock"],
+    "right": ["cpu", "memory", "network", "bluetooth", "volume", "battery"]
+  },
+  "dashboard": {
+    "width": 380,
+    "height": 380,
+    "columns": 12,
+    "rows": 10,
+    "gap": 10,
+    "tiles": [
+      { "id": "clock",     "col": 0, "row": 0, "w": 8, "h": 4, "ifHidden": { "tile": "bluetooth", "w": 12 } },
+      { "id": "bluetooth", "col": 8, "row": 0, "w": 4, "h": 4 },
+      { "id": "cpu",       "col": 0, "row": 4, "w": 4, "h": 3 },
+      { "id": "memory",    "col": 4, "row": 4, "w": 4, "h": 3 },
+      { "id": "network",   "col": 8, "row": 4, "w": 4, "h": 3 },
+      { "id": "volume",    "col": 0, "row": 7, "w": 6, "h": 3, "ifHidden": { "tile": "battery", "w": 12 } },
+      { "id": "battery",   "col": 6, "row": 7, "w": 6, "h": 3 }
+    ]
+  },
+  "plugins": []
+}
