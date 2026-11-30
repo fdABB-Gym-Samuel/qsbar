@@ -100,6 +100,15 @@
 
       # ---- `nix flake check` ----
       checks = forAllSystems ({ pkgs, ... }: {
+        # Pure layout logic (CatppuccinBar/layout.mjs).
+        layout = pkgs.runCommand "catppuccin-bar-layout-tests" {
+          nativeBuildInputs = [ pkgs.nodejs ];
+        } ''
+          cd ${./.}
+          node --test 'tests/*.test.mjs'
+          touch $out
+        '';
+
         # Fails if any QML file has an unresolved import.
         qmllint = pkgs.runCommand "catppuccin-bar-qmllint" {
           nativeBuildInputs = [ pkgs.qt6.qtdeclarative ];
