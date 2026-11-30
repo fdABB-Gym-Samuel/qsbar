@@ -76,6 +76,12 @@
             pkgs.iproute2
             pkgs.wirelesstools
             pkgs.networkmanager
+            # tests: headless smoke screenshots (scripts/smoke.sh) + layout.mjs tests
+            pkgs.sway
+            pkgs.grim
+            pkgs.imagemagick
+            pkgs.libfaketime
+            pkgs.nodejs
           ];
           shellHook = ''
             echo "quickshell dev shell — run the bar live with:  qs -p ."

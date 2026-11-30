@@ -31,7 +31,11 @@ Scope {
     readonly property bool specialShown: hlMonitor ? HyprSpecial.shownFor(hlMonitor.name) !== "" : false
     // Expand only when we can actually see the workspace is empty. Without the
     // Hyprland integration (activeWs null) we degrade to the normal bar.
-    readonly property bool expanded: activeWs !== null && windowCount === 0 && !specialShown
+    // CATPPUCCIN_BAR_FORCE=bar|dashboard pins the mode (tests / development).
+    readonly property string force: Quickshell.env("CATPPUCCIN_BAR_FORCE") ?? ""
+    readonly property bool expanded: force === "dashboard" ? true
+        : force === "bar" ? false
+        : activeWs !== null && windowCount === 0 && !specialShown
 
     // ----- Static reserver: never moves, so it never jostles other windows -----
     PanelWindow {

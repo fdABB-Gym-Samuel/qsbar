@@ -6,3 +6,4 @@ result-*
 .direnv/
 .qmlls.ini
 *.swp
+tests/baseline/*.log
