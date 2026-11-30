@@ -1,5 +1,4 @@
 import QtQuick
-import "../config"
 
 // Volume detail popup: device name, draggable slider, mute, and output picker.
 // Reads/controls the shared AudioService.

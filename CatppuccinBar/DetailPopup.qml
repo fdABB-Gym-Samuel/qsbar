@@ -1,6 +1,5 @@
 import Quickshell
 import QtQuick
-import "../config"
 
 // A styled popup card anchored below a bar widget.
 // Put row/meter children directly inside; they stack under the header.

@@ -1,7 +1,5 @@
 import QtQuick
 import Quickshell.Io
-import "../config"
-import "../modules"
 
 // Network detail popup + Wi-Fi management. Reads the shared NetInfo service.
 DetailPopup {

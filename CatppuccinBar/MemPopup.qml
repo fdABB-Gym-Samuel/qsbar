@@ -1,5 +1,4 @@
 import QtQuick
-import "../config"
 
 // Memory detail popup. Reads the shared SysInfo service.
 DetailPopup {

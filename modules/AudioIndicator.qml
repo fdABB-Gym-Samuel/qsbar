@@ -1,6 +1,5 @@
 import QtQuick
-import "../config"
-import "../components"
+import CatppuccinBar
 
 // Default sink volume. Scroll the pill to adjust, click for the controls popup.
 // Reads/controls the shared AudioService; the popup is a shared component.

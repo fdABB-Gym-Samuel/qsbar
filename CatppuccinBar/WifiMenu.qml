@@ -1,8 +1,6 @@
 import Quickshell
 import Quickshell.Io
 import QtQuick
-import "../config"
-import "../components"
 
 // Wi-Fi management via nmcli: toggle radio, scan/list networks, connect
 // (prompting for a password when a secured network needs one).

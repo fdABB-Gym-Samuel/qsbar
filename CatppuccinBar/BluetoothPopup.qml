@@ -1,7 +1,6 @@
 import Quickshell
 import Quickshell.Bluetooth
 import QtQuick
-import "../config"
 
 // Bluetooth detail popup: adapter toggle, scan, and a device list you can
 // connect/disconnect/pair. Reads/controls the shared BluetoothService.

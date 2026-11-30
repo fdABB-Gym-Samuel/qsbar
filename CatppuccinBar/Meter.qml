@@ -1,5 +1,4 @@
 import QtQuick
-import "../config"
 
 // A slim rounded progress bar. value is 0..1.
 Rectangle {

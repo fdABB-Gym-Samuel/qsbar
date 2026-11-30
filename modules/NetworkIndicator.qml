@@ -1,6 +1,5 @@
 import QtQuick
-import "../config"
-import "../components"
+import CatppuccinBar
 
 // Connection status from the default route; click for details + Wi-Fi management.
 // Values come from the shared NetInfo service; the popup is a shared component.

@@ -1,5 +1,4 @@
 import QtQuick
-import "../config"
 
 // CPU detail popup. Reads the shared SysInfo service, so it works anchored to the
 // bar pill or to the dashboard tile identically.

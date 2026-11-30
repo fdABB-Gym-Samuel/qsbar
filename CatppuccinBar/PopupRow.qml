@@ -1,5 +1,4 @@
 import QtQuick
-import "../config"
 
 // A label on the left, a value on the right — one line in a detail popup.
 Item {

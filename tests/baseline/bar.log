@@ -1,0 +1,8 @@
+[32m  INFO[0m: Launching config: "/home/xilch/projects/qsbar/shell.qml"
+[32m  INFO[0m: Shell ID: "3c0acb0c16698409d278513d0f6ca87b" Path ID "3c0acb0c16698409d278513d0f6ca87b"
+[32m  INFO[0m: Saving logs to "/run/user/1001/qsb.W5hT/quickshell/by-id/od2rzgapt/log.qslog"
+[33m  WARN[97m quickshell.service.upower[0m: Could not connect to DBus. UPower service will not work.
+[31m ERROR[97m quickshell.service.pipewire.loop[0m: Failed to connect pipewire context. Errno: 112
+[33m  WARN[97m quickshell.bluetooth[0m: Could not connect to DBus. Bluetooth integration is not available.
+[33m  WARN[0m: $HYPRLAND_INSTANCE_SIGNATURE is unset. Cannot connect to hyprland.
+[32m  INFO[0m: Configuration Loaded

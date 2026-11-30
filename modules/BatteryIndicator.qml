@@ -1,7 +1,6 @@
 import Quickshell.Services.UPower
 import QtQuick
-import "../config"
-import "../components"
+import CatppuccinBar
 
 // Battery level from UPower; click for details. Hidden on machines without a battery.
 Pill {

@@ -1,5 +1,4 @@
 import QtQuick
-import "../config"
 
 // A small ring + orbiting dot. Drawn (not a rotated glyph) so it spins cleanly
 // around its true centre instead of wobbling.

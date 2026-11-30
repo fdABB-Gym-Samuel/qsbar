@@ -1,6 +1,5 @@
 import QtQuick
 import QtQuick.Layouts
-import "../config"
 
 // A bar widget: icon glyph + text label. No background — widgets are set
 // apart by separators in the bar. Lights up on hover / while its popup is open.

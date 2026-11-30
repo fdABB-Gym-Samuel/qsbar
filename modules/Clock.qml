@@ -1,7 +1,7 @@
 import Quickshell
 import QtQuick
 import QtQuick.Layouts
-import "../config"
+import CatppuccinBar
 
 // Centered clock + date. Uses Quickshell's SystemClock (ticks on the minute).
 RowLayout {

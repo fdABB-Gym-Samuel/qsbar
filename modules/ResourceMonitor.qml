@@ -1,7 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
-import "../config"
-import "../components"
+import CatppuccinBar
 
 // CPU and RAM pills, each opening its own focused popup.
 // Values come from the shared SysInfo service; popups are shared components.

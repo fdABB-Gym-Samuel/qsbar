@@ -19,7 +19,8 @@ set -euo pipefail
 mode=${1:?usage: smoke.sh <bar|dashboard> <outdir> [config.json]}
 outdir=${2:?usage: smoke.sh <bar|dashboard> <outdir> [config.json]}
 config=${3:-}
-repo=$(cd "$(dirname "$0")/.." && pwd)
+here=$(cd "$(dirname "$0")/.." && pwd)
+repo=${REPO:-$here}   # REPO=<dir> runs another checkout (scripts/regress.sh)
 mkdir -p "$outdir"
 outdir=$(cd "$outdir" && pwd)
 [ -n "$config" ] && config=$(cd "$(dirname "$config")" && pwd)/$(basename "$config")
@@ -54,7 +55,20 @@ done
 
 export XDG_RUNTIME_DIR="$rt" WAYLAND_DISPLAY=$(basename "$sock") QT_QPA_PLATFORM=wayland QT_QUICK_BACKEND=software
 export CATPPUCCIN_BAR_FORCE="$mode" TZ=UTC
+export QML_IMPORT_PATH="$repo${QML_IMPORT_PATH:+:$QML_IMPORT_PATH}"
 unset HYPRLAND_INSTANCE_SIGNATURE
+
+# Pin CPU/memory: SysInfo runs `sh -c "cat /proc/..."`, so a `cat` first on
+# PATH serves a fixed snapshot of those files.
+mkdir -p "$rt/bin"
+real_cat=$(command -v cat)
+cat > "$rt/bin/cat" <<EOF
+#!/bin/sh
+if [ "\$1" = /proc/stat ]; then exec "$real_cat" "$here/tests/fixtures/proc.txt"; fi
+exec "$real_cat" "\$@"
+EOF
+chmod +x "$rt/bin/cat"
+export PATH="$rt/bin:$PATH"
 if [ -n "$config" ]; then export CATPPUCCIN_BAR_CONFIG="$config"; fi
 # Qt Quick's software renderer: the headless pixman session has no OpenGL.
 # The clock is live, so compare screenshots with scripts/compare.sh (masks it).

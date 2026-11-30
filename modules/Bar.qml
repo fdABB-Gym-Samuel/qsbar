@@ -2,8 +2,7 @@ import Quickshell
 import Quickshell.Hyprland
 import QtQuick
 import QtQuick.Layouts
-import "../config"
-import "../components"
+import CatppuccinBar
 
 // One scope per monitor holding two layer surfaces:
 //   1. a static, invisible "reserver" that always holds the bar's strip, and

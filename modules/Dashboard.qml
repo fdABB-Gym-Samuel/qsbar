@@ -1,8 +1,7 @@
 import Quickshell
 import Quickshell.Services.UPower
 import QtQuick
-import "../config"
-import "../components"
+import CatppuccinBar
 
 // The expanded "square": the time proudly up top, and each datum in its own tile,
 // puzzled together in a bento mosaic of varied sizes with transparent gaps.

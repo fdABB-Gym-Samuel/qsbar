@@ -37,8 +37,14 @@
             runHook preInstall
             mkdir -p $out/share/catppuccin-bar $out/bin
             cp -r ./. $out/share/catppuccin-bar/
+            # The shared theme/widgets as an importable QML module (`import CatppuccinBar`),
+            # for the bar itself and for plugins.
+            mkdir -p $out/lib/qt-6/qml
+            ln -s $out/share/catppuccin-bar/CatppuccinBar $out/lib/qt-6/qml/CatppuccinBar
+            # Quickshell honours QML_IMPORT_PATH (verified; QML2_IMPORT_PATH works too).
             makeWrapper ${pkgs.quickshell}/bin/qs $out/bin/catppuccin-bar \
               --add-flags "-p $out/share/catppuccin-bar" \
+              --prefix QML_IMPORT_PATH : $out/lib/qt-6/qml \
               --set-default FONTCONFIG_FILE ${fontsConf} \
               --prefix PATH : ${pkgs.lib.makeBinPath [
                 pkgs.coreutils
@@ -84,10 +90,29 @@
             pkgs.nodejs
           ];
           shellHook = ''
+            # `import CatppuccinBar` resolves to the working tree.
+            export QML_IMPORT_PATH="$PWD''${QML_IMPORT_PATH:+:$QML_IMPORT_PATH}"
             echo "quickshell dev shell — run the bar live with:  qs -p ."
-            echo "lint QML with:  qmllint -I ${pkgs.quickshell}/lib/qt-6/qml *.qml modules/*.qml"
+            echo "lint QML with:  qmllint -I ${pkgs.quickshell}/lib/qt-6/qml -I . shell.qml modules/*.qml CatppuccinBar/*.qml"
           '';
         };
+      });
+
+      # ---- `nix flake check` ----
+      checks = forAllSystems ({ pkgs, ... }: {
+        # Fails if any QML file has an unresolved import.
+        qmllint = pkgs.runCommand "catppuccin-bar-qmllint" {
+          nativeBuildInputs = [ pkgs.qt6.qtdeclarative ];
+        } ''
+          cd ${./.}
+          qmllint -I ${pkgs.quickshell}/lib/qt-6/qml -I ${pkgs.qt6.qtdeclarative}/lib/qt-6/qml -I . \
+            --import warning \
+            shell.qml modules/*.qml CatppuccinBar/*.qml > $TMPDIR/lint.txt 2>&1 || true
+          if grep -E 'Failed to import' $TMPDIR/lint.txt; then
+            echo "qmllint: unresolved imports"; exit 1
+          fi
+          touch $out
+        '';
       });
 
       formatter = forAllSystems ({ pkgs, ... }: pkgs.nixpkgs-fmt);

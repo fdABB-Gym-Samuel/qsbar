@@ -1,0 +1,23 @@
+module CatppuccinBar
+singleton Theme 1.0 Theme.qml
+singleton PopupManager 1.0 PopupManager.qml
+singleton SysInfo 1.0 SysInfo.qml
+singleton NetInfo 1.0 NetInfo.qml
+singleton HyprSpecial 1.0 HyprSpecial.qml
+singleton AudioService 1.0 AudioService.qml
+singleton BluetoothService 1.0 BluetoothService.qml
+BatteryPopup 1.0 BatteryPopup.qml
+BluetoothPopup 1.0 BluetoothPopup.qml
+CpuPopup 1.0 CpuPopup.qml
+DetailPopup 1.0 DetailPopup.qml
+MemPopup 1.0 MemPopup.qml
+Meter 1.0 Meter.qml
+NetworkPopup 1.0 NetworkPopup.qml
+Pill 1.0 Pill.qml
+PopupRow 1.0 PopupRow.qml
+Separator 1.0 Separator.qml
+Spinner 1.0 Spinner.qml
+StatTile 1.0 StatTile.qml
+Tile 1.0 Tile.qml
+VolumePopup 1.0 VolumePopup.qml
+WifiMenu 1.0 WifiMenu.qml

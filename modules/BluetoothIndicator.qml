@@ -1,6 +1,5 @@
 import QtQuick
-import "../config"
-import "../components"
+import CatppuccinBar
 
 // Bluetooth status; click for a device list. Reads/controls the shared
 // BluetoothService; the popup is a shared component. Hidden with no adapter.

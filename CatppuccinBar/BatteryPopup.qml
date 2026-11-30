@@ -1,6 +1,5 @@
 import Quickshell.Services.UPower
 import QtQuick
-import "../config"
 
 // Battery detail popup. Reads UPower directly (already a global service).
 DetailPopup {

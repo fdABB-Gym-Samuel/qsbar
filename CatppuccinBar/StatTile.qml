@@ -1,5 +1,4 @@
 import QtQuick
-import "../config"
 
 // An interactive data area for the dashboard: a labelled icon in the corner, a
 // big value, an optional slim meter, and hover/active affordances. Emits

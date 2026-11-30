@@ -1,5 +1,4 @@
 import QtQuick
-import "../config"
 
 // A translucent rounded panel used to give each piece of data its own area in
 // the expanded square, with transparent gaps showing the desktop in between.
