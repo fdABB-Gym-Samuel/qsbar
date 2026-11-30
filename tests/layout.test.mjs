@@ -69,3 +69,17 @@ test("tileRect ifHidden applies", () => {
 test("tileRect reverts when tile visible", () => {
   assert.equal(tileRect(volume, grid, []).width, 185);
 });
+
+test("mergeConfig keeps defaults for wrong-typed values and reports them", () => {
+  const d = { bar: { right: ["cpu"] }, dashboard: { width: 380, tiles: [] }, plugins: [] };
+  const warnings = [];
+  const m = mergeConfig(d, { bar: { right: "cpu" }, dashboard: { width: 500, tiles: { id: "x" } }, plugins: {} }, warnings);
+  assert.deepEqual(m, { bar: { right: ["cpu"] }, dashboard: { width: 500, tiles: [] }, plugins: [] });
+  assert.deepEqual(warnings.sort(), ["bar.right", "dashboard.tiles", "plugins"]);
+});
+
+test("mergeConfig keeps default object when user gives a scalar", () => {
+  const warnings = [];
+  assert.deepEqual(mergeConfig({ bar: { left: [] } }, { bar: 5 }, warnings), { bar: { left: [] } });
+  assert.deepEqual(warnings, ["bar"]);
+});

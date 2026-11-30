@@ -7,13 +7,23 @@ function isObject(v) {
 
 // Deep-merge `user` over `defaults`. Arrays in `user` replace arrays in
 // `defaults`. A missing or non-object `user` returns `defaults` unchanged.
-export function mergeConfig(defaults, user) {
+// Where the default is an array or object and the user value isn't the same
+// kind, the default is kept and the key's dotted path is pushed to `warnings`.
+export function mergeConfig(defaults, user, warnings, prefix) {
     if (!isObject(user)) return defaults;
     const out = Object.assign({}, defaults);
     for (const key of Object.keys(user)) {
-        out[key] = isObject(defaults[key]) && isObject(user[key])
-            ? mergeConfig(defaults[key], user[key])
-            : user[key];
+        const path = prefix ? prefix + "." + key : key;
+        const d = defaults[key];
+        const u = user[key];
+        if (isObject(d)) {
+            if (isObject(u)) out[key] = mergeConfig(d, u, warnings, path);
+            else if (warnings) warnings.push(path);
+        } else if (Array.isArray(d) && !Array.isArray(u)) {
+            if (warnings) warnings.push(path);
+        } else {
+            out[key] = u;
+        }
     }
     return out;
 }

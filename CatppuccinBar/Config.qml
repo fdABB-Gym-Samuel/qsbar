@@ -18,7 +18,13 @@ Singleton {
 
     readonly property var defaults: _parse(defaultsFile, true) ?? ({})
     readonly property var user: _parse(userFile, configPath !== "")
-    readonly property var merged: Layout.mergeConfig(defaults, user)
+    readonly property var merged: {
+        const warnings = [];
+        const m = Layout.mergeConfig(defaults, user, warnings);
+        if (warnings.length > 0)
+            console.warn("catppuccin-bar: config has the wrong type at " + warnings.join(", ") + "; using defaults there");
+        return m;
+    }
 
     readonly property var bar: merged.bar
     readonly property var dashboard: merged.dashboard

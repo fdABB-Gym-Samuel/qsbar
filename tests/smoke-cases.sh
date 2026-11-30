@@ -55,4 +55,11 @@ IPC="hello bump" "$here/scripts/smoke.sh" dashboard "$out/hello" "$out/hello.jso
 expect_log "$out/hello/dashboard.log" 'hello plugin: tile settings greeting=Hej' "hello tile got its settings"
 echo "inspect: $out/hello/bar.png (expect 'hi 1' after battery) and $out/hello/dashboard.png (expect a "Hej 1" tile)"
 
+
+# 6. Wrong-typed values: defaults used there, warning logged, bar and dashboard unchanged.
+for mode in bar dashboard; do
+  "$here/scripts/regress.sh" "$ref" "$mode" "$out/wrongtypes-$mode" 50 "$cfg/wrong-types.json" || fail=1
+  expect_log "$out/wrongtypes-$mode/new/$mode.log" 'catppuccin-bar: config has the wrong type at bar.right, dashboard.tiles, plugins' "wrong types warned ($mode)"
+done
+
 exit $fail
