@@ -1,0 +1,5 @@
+module HelloBar
+singleton HelloState 1.0 HelloState.qml
+HelloPill 1.0 HelloPill.qml
+HelloTile 1.0 HelloTile.qml
+HelloRoot 1.0 HelloRoot.qml

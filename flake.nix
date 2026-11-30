@@ -84,6 +84,17 @@
             platforms = nixpkgs.lib.platforms.linux;
           };
         };
+
+        # Example plugin (examples/hello-plugin): a pill, a tile and an IPC root.
+        hello-plugin = self.lib.mkPlugin pkgs {
+          pname = "catppuccin-bar-hello-plugin";
+          src = ./examples/hello-plugin;
+          id = "hello";
+          qmlModule = "HelloBar";
+          barItems.default = "HelloPill.qml";
+          tiles.default = "HelloTile.qml";
+          root = "HelloRoot.qml";
+        };
       });
 
       # ---- `nix run` ----
@@ -149,7 +160,7 @@
           cd ${./.}
           qmllint -I ${pkgs.quickshell}/lib/qt-6/qml -I ${pkgs.qt6.qtdeclarative}/lib/qt-6/qml -I . \
             --import warning \
-            shell.qml modules/*.qml builtins/*.qml CatppuccinBar/*.qml > $TMPDIR/lint.txt 2>&1 || true
+            shell.qml modules/*.qml builtins/*.qml CatppuccinBar/*.qml examples/hello-plugin/*.qml > $TMPDIR/lint.txt 2>&1 || true
           if grep -E 'Failed to import' $TMPDIR/lint.txt; then
             echo "qmllint: unresolved imports"; exit 1
           fi

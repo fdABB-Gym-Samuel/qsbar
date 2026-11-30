@@ -33,4 +33,26 @@ for mode in bar dashboard; do
   fi
 done
 
+
+# 5. The example plugin: pill + tile share state; the root's IPC handler works.
+#    The config is generated with the same Nix function the home-manager module uses.
+nix build "$here#hello-plugin" --no-link
+nix eval --json --impure --expr "
+  let f = builtins.getFlake \"$here\"; sys = builtins.currentSystem; d = f.lib.defaults;
+  # hello takes the battery slot (volume no longer widens into it)
+    swap = t: if t.id == \"battery\" then t // { id = \"hello\"; }
+      else if t.id == \"volume\" then builtins.removeAttrs t [ \"ifHidden\" ] else t;
+    cfg = {
+      bar = d.bar // { right = d.bar.right ++ [ \"hello\" ]; };
+      dashboard = d.dashboard // { tiles = map swap d.dashboard.tiles; };
+      plugins = [ { package = f.packages.\${sys}.hello-plugin; settings = { greeting = \"Hej\"; }; } ];
+    };
+    errors = f.lib.validate cfg;
+  in if errors != [] then throw (toString errors) else f.lib.mkRuntimeConfig cfg" > "$out/hello.json"
+IPC="hello bump" "$here/scripts/smoke.sh" bar "$out/hello" "$out/hello.json" >/dev/null || fail=1
+expect_log "$out/hello/bar.log" 'hello plugin: count 1' "hello root IPC bump reached shared state"
+IPC="hello bump" "$here/scripts/smoke.sh" dashboard "$out/hello" "$out/hello.json" >/dev/null || fail=1
+expect_log "$out/hello/dashboard.log" 'hello plugin: tile settings greeting=Hej' "hello tile got its settings"
+echo "inspect: $out/hello/bar.png (expect 'hi 1' after battery) and $out/hello/dashboard.png (expect a "Hej 1" tile)"
+
 exit $fail
