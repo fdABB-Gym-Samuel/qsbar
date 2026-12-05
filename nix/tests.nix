@@ -157,6 +157,26 @@ lib.runTests {
     };
   };
 
+  testThemeOk = {
+    expr = validate (cfg { theme = { colors.base = "#000000"; colors.text = "#ffffffcc"; font = "Iosevka"; }; });
+    expected = [ ];
+  };
+
+  testThemeBadColor = {
+    expr = oneError [ "theme.colors.base" "#12345" ] (validate (cfg { theme.colors.base = "#12345"; }));
+    expected = true;
+  };
+
+  testThemeUnknownColor = {
+    expr = oneError [ "theme.colors" "purple" ] (validate (cfg { theme.colors.purple = "#123456"; }));
+    expected = true;
+  };
+
+  testRuntimeConfigTheme = {
+    expr = (mkRuntimeConfig (cfg { theme.colors.base = "#000000"; })).theme.colors.base;
+    expected = "#000000";
+  };
+
   testRuntimeConfigNoRoot = {
     expr = (builtins.head (mkRuntimeConfig (cfg {
       plugins = [{ package = fakePlugin "p" { }; settings = { }; }];

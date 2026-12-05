@@ -2,12 +2,19 @@
 // One bar is created per connected monitor via Variants; each plugin's root
 // object (if it has one) is created once for the whole shell.
 import Quickshell
+import Quickshell.Io
 import QtQuick
 import CatppuccinBar
 import "modules"
 
 ShellRoot {
     id: shellRoot
+
+    // `catppuccin-bar ipc call bar reload`: re-read the config (layout, theme, plugins).
+    IpcHandler {
+        target: "bar"
+        function reload(): void { Config.reload(); }
+    }
 
     Variants {
         model: Quickshell.screens

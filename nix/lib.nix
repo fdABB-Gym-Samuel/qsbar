@@ -51,7 +51,7 @@ let
     lib.concatMap (i: map (j: { a = builtins.elemAt xs i; b = builtins.elemAt xs j; }) (lib.range (i + 1) (n - 1)))
       (lib.range 0 (n - 1));
 
-  validate = { bar, dashboard, plugins, ... }:
+  validate = args@{ bar, dashboard, plugins, ... }:
     let
       metas = map (p: pluginMeta p.package) plugins;
       ids = map (m: m.id) metas;
@@ -117,10 +117,26 @@ let
           else map (o: ''${pre} geometry overlaps "${o.id}"'') (lib.filter (overlaps g) others))
         (lib.filter hasIfHidden tiles);
     in
-    pluginErrors ++ sectionErrors ++ tileErrors ++ ifHiddenErrors;
+    pluginErrors ++ sectionErrors ++ tileErrors ++ ifHiddenErrors ++ themeErrors (args.theme or { });
 
-  mkRuntimeConfig = { bar, dashboard, plugins, ... }: {
+  # Problems with a `theme` attrset ({ colors = { <name> = "#rrggbb"; … }; font = "…"; }).
+  themeErrors = theme:
+    let
+      known = builtins.attrNames defaults.theme.colors;
+      colors = theme.colors or { };
+      isColor = v: builtins.isString v && builtins.match "#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?" v != null;
+      names = builtins.attrNames colors;
+    in
+    map (n: ''catppuccin-bar: theme.colors: unknown colour "${n}" (known: ${lib.concatStringsSep " " known})'')
+      (lib.filter (n: !(builtins.elem n known)) names)
+    ++ map (n: ''catppuccin-bar: theme.colors.${n} = "${toString colors.${n}}" is not a colour (use "#rrggbb" or "#rrggbbaa")'')
+      (lib.filter (n: builtins.elem n known && !(isColor colors.${n})) names)
+    ++ lib.optional ((theme.font or null) != null && !(builtins.isString theme.font))
+      "catppuccin-bar: theme.font must be a font family name";
+
+  mkRuntimeConfig = args@{ bar, dashboard, plugins, ... }: {
     inherit bar dashboard;
+    theme = lib.filterAttrs (_: v: v != null) (args.theme or { });
     plugins = map
       (p:
         let

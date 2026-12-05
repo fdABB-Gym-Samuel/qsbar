@@ -1,8 +1,17 @@
 {
   "bar": {
     "left": [],
-    "center": ["clock"],
-    "right": ["cpu", "memory", "network", "bluetooth", "volume", "battery"]
+    "center": [
+      "clock"
+    ],
+    "right": [
+      "cpu",
+      "memory",
+      "network",
+      "bluetooth",
+      "volume",
+      "battery"
+    ]
   },
   "dashboard": {
     "width": 380,
@@ -11,14 +20,93 @@
     "rows": 10,
     "gap": 10,
     "tiles": [
-      { "id": "clock",     "col": 0, "row": 0, "w": 8, "h": 4, "ifHidden": { "tile": "bluetooth", "w": 12 } },
-      { "id": "bluetooth", "col": 8, "row": 0, "w": 4, "h": 4 },
-      { "id": "cpu",       "col": 0, "row": 4, "w": 4, "h": 3 },
-      { "id": "memory",    "col": 4, "row": 4, "w": 4, "h": 3 },
-      { "id": "network",   "col": 8, "row": 4, "w": 4, "h": 3 },
-      { "id": "volume",    "col": 0, "row": 7, "w": 6, "h": 3, "ifHidden": { "tile": "battery", "w": 12 } },
-      { "id": "battery",   "col": 6, "row": 7, "w": 6, "h": 3 }
+      {
+        "id": "clock",
+        "col": 0,
+        "row": 0,
+        "w": 8,
+        "h": 4,
+        "ifHidden": {
+          "tile": "bluetooth",
+          "w": 12
+        }
+      },
+      {
+        "id": "bluetooth",
+        "col": 8,
+        "row": 0,
+        "w": 4,
+        "h": 4
+      },
+      {
+        "id": "cpu",
+        "col": 0,
+        "row": 4,
+        "w": 4,
+        "h": 3
+      },
+      {
+        "id": "memory",
+        "col": 4,
+        "row": 4,
+        "w": 4,
+        "h": 3
+      },
+      {
+        "id": "network",
+        "col": 8,
+        "row": 4,
+        "w": 4,
+        "h": 3
+      },
+      {
+        "id": "volume",
+        "col": 0,
+        "row": 7,
+        "w": 6,
+        "h": 3,
+        "ifHidden": {
+          "tile": "battery",
+          "w": 12
+        }
+      },
+      {
+        "id": "battery",
+        "col": 6,
+        "row": 7,
+        "w": 6,
+        "h": 3
+      }
     ]
   },
-  "plugins": []
+  "plugins": [],
+  "theme": {
+    "colors": {
+      "crust": "#11111b",
+      "mantle": "#181825",
+      "base": "#1e1e2e",
+      "surface0": "#313244",
+      "surface1": "#45475a",
+      "surface2": "#585b70",
+      "overlay0": "#6c7086",
+      "text": "#cdd6f4",
+      "subtext1": "#bac2de",
+      "subtext0": "#a6adc8",
+      "rosewater": "#f5e0dc",
+      "flamingo": "#f2cdcd",
+      "pink": "#f5c2e7",
+      "mauve": "#cba6f7",
+      "red": "#f38ba8",
+      "maroon": "#eba0ac",
+      "peach": "#fab387",
+      "yellow": "#f9e2af",
+      "green": "#a6e3a1",
+      "teal": "#94e2d5",
+      "sky": "#89dceb",
+      "sapphire": "#74c7ec",
+      "blue": "#89b4fa",
+      "lavender": "#b4befe"
+    },
+    "font": "JetBrainsMono Nerd Font"
+  }
 }

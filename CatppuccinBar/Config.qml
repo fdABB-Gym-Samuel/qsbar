@@ -29,6 +29,11 @@ Singleton {
     readonly property var bar: merged.bar
     readonly property var dashboard: merged.dashboard
     readonly property var plugins: merged.plugins ?? []
+    readonly property var theme: merged.theme ?? ({ colors: ({}), font: "" })
+
+    // Re-read the config file now (`catppuccin-bar ipc call bar reload`; home-manager
+    // calls it after a switch, in case the file watch missed the file being replaced).
+    function reload() { userFile.reload(); }
 
     // Built-in name -> { bar: url, tile: url }, made absolute.
     readonly property var builtins: {
@@ -86,7 +91,7 @@ Singleton {
         path: root.configPath !== "" ? root.configPath : Quickshell.shellPath("dev-config.json")
         blockLoading: true
         printErrors: root.configPath !== ""
-        watchChanges: root.configPath === ""
+        watchChanges: true   // edits (and home-manager switches) apply live
         onFileChanged: reload()
     }
 }

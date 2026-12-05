@@ -143,6 +143,9 @@
                 fonts.fontconfig.enable = lib.mkOption { type = lib.types.bool; default = false; };
                 systemd.user.services = lib.mkOption { type = lib.types.attrsOf lib.types.anything; default = { }; };
                 assertions = lib.mkOption { type = lib.types.listOf lib.types.anything; default = [ ]; };
+                xdg.configHome = lib.mkOption { type = lib.types.str; default = "/home/test/.config"; };
+                xdg.configFile = lib.mkOption { type = lib.types.attrsOf lib.types.anything; default = { }; };
+                home.activation = lib.mkOption { type = lib.types.attrsOf lib.types.anything; default = { }; };
               };
             };
             evalHm = barCfg: (lib.evalModules {
@@ -157,7 +160,9 @@
             good = evalHm {
               bar.right = [ "cpu" "hello" ];
               plugins = [{ package = hello; settings.greeting = "Hej"; }];
+              theme = { colors.base = "#000000"; font = "Iosevka"; };
             };
+            badTheme = evalHm { theme.colors.base = "red"; };
             bad = evalHm {
               dashboard.tiles = [
                 { id = "cpu"; col = 0; row = 0; w = 2; h = 2; }
@@ -170,12 +175,18 @@
           assert failing good == [ ];
           assert lib.any (lib.hasInfix "overlap") (failing bad);
           assert builtins.elem final good.home.packages;
+          assert lib.any (lib.hasInfix "theme.colors.base") (failing badTheme);
+          assert lib.hasInfix "catppuccinBar" (builtins.concatStringsSep " " (builtins.attrNames good.home.activation));
           pkgs.runCommand "catppuccin-bar-hm-eval" { } ''
             set -e
             wrapper=${final}/bin/catppuccin-bar
             grep -q CATPPUCCIN_BAR_CONFIG $wrapper
             grep -q '${hello}/lib/qt-6/qml' $wrapper
-            config=$(grep -o '/nix/store/[^ '"'"'"]*catppuccin-bar.json' $wrapper | head -1)
+            grep -q '/home/test/.config/catppuccin-bar/config.json' $wrapper
+            config=${good.xdg.configFile."catppuccin-bar/config.json".source}
+            grep -q '"base":"#000000"' $config
+            grep -q '"font":"Iosevka"' $config
+            grep -q 'ipc call bar reload' ${pkgs.writeText "activation" good.home.activation.catppuccinBarReload.data}
             grep -q '"greeting":"Hej"' $config
             grep -q '${hello}/lib/qt-6/qml/HelloBar/HelloPill.qml' $config
             touch $out

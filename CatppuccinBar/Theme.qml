@@ -4,40 +4,41 @@ import Quickshell
 import QtQuick
 
 // Central design tokens for the whole bar.
-// Palette: Catppuccin Mocha (https://catppuccin.com).
+// Palette: Catppuccin Mocha (https://catppuccin.com) by default; the colours and
+// font come from the config (defaults.json, overridable as programs.catppuccinBar.theme).
 // Tweak anything here and Quickshell hot-reloads it live.
 Singleton {
     id: theme
 
     // --- Base / surfaces ---
-    readonly property color crust:    "#11111b"
-    readonly property color mantle:   "#181825"
-    readonly property color base:     "#1e1e2e"
-    readonly property color surface0: "#313244"
-    readonly property color surface1: "#45475a"
-    readonly property color surface2: "#585b70"
-    readonly property color overlay0: "#6c7086"
+    readonly property color crust:    Config.theme.colors.crust
+    readonly property color mantle:   Config.theme.colors.mantle
+    readonly property color base:     Config.theme.colors.base
+    readonly property color surface0: Config.theme.colors.surface0
+    readonly property color surface1: Config.theme.colors.surface1
+    readonly property color surface2: Config.theme.colors.surface2
+    readonly property color overlay0: Config.theme.colors.overlay0
 
     // --- Text ---
-    readonly property color text:     "#cdd6f4"
-    readonly property color subtext1: "#bac2de"
-    readonly property color subtext0: "#a6adc8"
+    readonly property color text:     Config.theme.colors.text
+    readonly property color subtext1: Config.theme.colors.subtext1
+    readonly property color subtext0: Config.theme.colors.subtext0
 
     // --- Accents ---
-    readonly property color rosewater: "#f5e0dc"
-    readonly property color flamingo:  "#f2cdcd"
-    readonly property color pink:      "#f5c2e7"
-    readonly property color mauve:     "#cba6f7"
-    readonly property color red:       "#f38ba8"
-    readonly property color maroon:    "#eba0ac"
-    readonly property color peach:     "#fab387"
-    readonly property color yellow:    "#f9e2af"
-    readonly property color green:     "#a6e3a1"
-    readonly property color teal:      "#94e2d5"
-    readonly property color sky:       "#89dceb"
-    readonly property color sapphire:  "#74c7ec"
-    readonly property color blue:      "#89b4fa"
-    readonly property color lavender:  "#b4befe"
+    readonly property color rosewater: Config.theme.colors.rosewater
+    readonly property color flamingo:  Config.theme.colors.flamingo
+    readonly property color pink:      Config.theme.colors.pink
+    readonly property color mauve:     Config.theme.colors.mauve
+    readonly property color red:       Config.theme.colors.red
+    readonly property color maroon:    Config.theme.colors.maroon
+    readonly property color peach:     Config.theme.colors.peach
+    readonly property color yellow:    Config.theme.colors.yellow
+    readonly property color green:     Config.theme.colors.green
+    readonly property color teal:      Config.theme.colors.teal
+    readonly property color sky:       Config.theme.colors.sky
+    readonly property color sapphire:  Config.theme.colors.sapphire
+    readonly property color blue:      Config.theme.colors.blue
+    readonly property color lavender:  Config.theme.colors.lavender
 
     // --- Bar geometry ---
     readonly property int   barHeight:   40
@@ -57,7 +58,7 @@ Singleton {
 
     // --- Typography ---
     // Needs a Nerd Font for the glyphs. The flake installs JetBrainsMono Nerd Font.
-    readonly property string font:          "JetBrainsMono Nerd Font"
+    readonly property string font:          Config.theme.font
     readonly property int   fontSize:       15
     readonly property int   fontSizeSmall:  13
     readonly property int   fontSizeLarge:  17

@@ -56,7 +56,11 @@ let
     };
   };
 
-  layout = { inherit (cfg) bar dashboard plugins; };
+  layout = { inherit (cfg) bar dashboard plugins theme; };
+
+  # The config lives at a fixed path (not a store path), so a home-manager switch can
+  # change it under the running bar, which watches it and reloads.
+  configPath = "${config.xdg.configHome}/catppuccin-bar/config.json";
 
   runtimeConfig = pkgs.writeText "catppuccin-bar.json" (builtins.toJSON (barLib.mkRuntimeConfig layout));
 
@@ -68,7 +72,7 @@ let
     nativeBuildInputs = [ pkgs.makeWrapper ];
     postBuild = ''
       wrapProgram $out/bin/catppuccin-bar \
-        --set CATPPUCCIN_BAR_CONFIG ${runtimeConfig} \
+        --set CATPPUCCIN_BAR_CONFIG ${configPath} \
         ${lib.concatMapStringsSep " " (p: "--prefix QML_IMPORT_PATH : ${p.package}/lib/qt-6/qml") cfg.plugins} \
         --prefix PATH : ${lib.makeBinPath (lib.concatMap (m: m.runtimeInputs or [ ]) metas)}
     '';
@@ -121,6 +125,25 @@ in
       };
     };
 
+    theme = {
+      colors = mkOption {
+        type = types.attrsOf types.str;
+        default = { };
+        example = { base = "#1e1e2e"; mauve = "#cba6f7"; };
+        description = ''
+          Colour overrides by palette name (crust mantle base surface0-2 overlay0 text
+          subtext0-1 rosewater flamingo pink mauve red maroon peach yellow green teal sky
+          sapphire blue lavender), as "#rrggbb" or "#rrggbbaa". Unset names keep
+          Catppuccin Mocha. Changes apply to the running bar on switch.
+        '';
+      };
+      font = mkOption {
+        type = types.nullOr types.str;
+        default = null;
+        description = "Font family for text and icons (must include Nerd Font glyphs). Default: JetBrainsMono Nerd Font.";
+      };
+    };
+
     plugins = mkOption {
       type = types.listOf pluginType;
       default = [ ];
@@ -130,6 +153,17 @@ in
 
   config = lib.mkIf cfg.enable {
     assertions = map (message: { assertion = false; inherit message; }) (barLib.validate layout);
+
+    xdg.configFile."catppuccin-bar/config.json".source = runtimeConfig;
+
+    # After a switch, tell a running bar to re-read its config (like kitty's SIGUSR1).
+    home.activation.catppuccinBarReload = {
+      after = [ "linkGeneration" ];
+      before = [ ];
+      data = ''
+        ${cfg.finalPackage}/bin/catppuccin-bar ipc call bar reload >/dev/null 2>&1 || true
+      '';
+    };
 
     home.packages = [ cfg.finalPackage ]
       ++ lib.optional cfg.installFonts pkgs.nerd-fonts.jetbrains-mono;

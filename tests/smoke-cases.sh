@@ -91,4 +91,29 @@ REPO="$tree" HOOK="cp '$out/hello-B.json' '$tree/dev-config.json'" \
 expect_log "$out/hot-settings/bar.log" 'hello plugin: pill (settings|onCompleted) greeting=B' "settings change reaches the pill"
 echo "inspect: $out/hot-add/bar.png (expect 'hi 1' at the right)"
 
+
+# 10. Theme from config, applied at start and live (file edit; HM-style symlink swap + IPC reload).
+red_at() { magick "$1" -format '%[fx:int(255*p{100,25}.r)] %[fx:int(255*p{100,25}.b)]\n' info:; }
+expect_color() { # <png> <red|blue> <case>
+  read -r r b < <(red_at "$1")
+  if { [ "$2" = red ] && [ "$r" -gt 180 ] && [ "$b" -lt 80 ]; } || { [ "$2" = blue ] && [ "$b" -gt 180 ] && [ "$r" -lt 80 ]; }
+  then echo "ok: $3 (r=$r b=$b)"; else echo "FAIL: $3 (r=$r b=$b, want $2)"; fail=1; fi
+}
+echo '{"theme":{"colors":{"base":"#ff0000"}}}' > "$out/theme-red.json"
+echo '{"theme":{"colors":{"base":"#0000ff"}}}' > "$out/theme-blue.json"
+
+cp "$out/theme-red.json" "$out/theme-live.json"
+"$here/scripts/smoke.sh" bar "$out/theme-start" "$out/theme-live.json" >/dev/null || fail=1
+expect_color "$out/theme-start/bar.png" red "theme colour applied at start"
+
+cp "$out/theme-red.json" "$out/theme-live.json"
+HOOK="cp '$out/theme-blue.json' '$out/theme-live.json'" \
+  "$here/scripts/smoke.sh" bar "$out/theme-edit" "$out/theme-live.json" >/dev/null || fail=1
+expect_color "$out/theme-edit/bar.png" blue "theme change applies live when the file is edited"
+
+ln -sfn "$out/theme-red.json" "$out/theme-link.json"
+HOOK="ln -sfn '$out/theme-blue.json' '$out/theme-link.json'; qs -p '$here' ipc call bar reload" \
+  "$here/scripts/smoke.sh" bar "$out/theme-swap" "$out/theme-link.json" >/dev/null || fail=1
+expect_color "$out/theme-swap/bar.png" blue "theme change applies after a symlink swap + ipc reload"
+
 exit $fail
