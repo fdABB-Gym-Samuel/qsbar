@@ -247,6 +247,8 @@ Everything you can configure, in one place. With home-manager it's all under
 | `dashboard.gap` | int (px) | `10` | Space between tiles. |
 | `dashboard.tiles` | list of tiles | today's layout (see `defaults.json`) | The tiles and where they sit; replaces the default list entirely. |
 | `plugins` | list of `{ package; settings; }` | `[ ]` | Plugins, each with its own settings (passed to the plugin as JSON). |
+| `theme.colors` | attrs of `"#rrggbb"` / `"#rrggbbaa"` | `{ }` (Catppuccin Mocha) | Override palette colours by name, e.g. `{ base = "#1e1e2e"; mauve = "#cba6f7"; }`. Names: `crust mantle base surface0 surface1 surface2 overlay0 text subtext0 subtext1 rosewater flamingo pink mauve red maroon peach yellow green teal sky sapphire blue lavender`. |
+| `theme.font` | string or null | `null` (JetBrainsMono Nerd Font) | Font family for text and icons; it needs the Nerd Font glyphs. |
 
 **A tile** is `{ id; col; row; w; h; ifHidden ? null; }`:
 - `col`/`row`: 0-based position of its top-left cell; `w`/`h`: size in cells.
@@ -308,16 +310,25 @@ QML module on the import path: `QML_IMPORT_PATH=/path/to/qsbar qs -p /path/to/qs
 
 | Variable | Effect |
 |---|---|
-| `CATPPUCCIN_BAR_CONFIG` | The JSON config file (the home-manager module sets this in `finalPackage`). |
+| `CATPPUCCIN_BAR_CONFIG` | The JSON config file (the home-manager module sets this in `finalPackage`). It is watched; edits apply live. |
 | `CATPPUCCIN_BAR_FORCE` | `bar` or `dashboard`: pin the mode, e.g. to look at the dashboard with windows open. |
 | `QML_IMPORT_PATH` | Must include this repo's root (or the package's `lib/qt-6/qml`) so `import CatppuccinBar` works; plugins' module folders are added the same way. |
 | `FONTCONFIG_FILE` | The packaged binary sets a default that includes the Nerd Font; set your own to override. |
 
-### Theme
+### Theme and live reload
 
-Colours, sizes, fonts, timings and icons are **not** Nix options. They live in
-[`CatppuccinBar/Theme.qml`](CatppuccinBar/Theme.qml) (Catppuccin Mocha). Change them there,
-or in a fork; plugins use the same `Theme`, so they follow automatically.
+**Colours and the font** are options (`theme.colors`, `theme.font`; in JSON, `"theme": {
+"colors": { … }, "font": "…" }`). Plugins use the same `Theme`, so they follow
+automatically. Sizes, timings and icons stay in
+[`CatppuccinBar/Theme.qml`](CatppuccinBar/Theme.qml).
+
+**Changes apply to the running bar, with no restart:**
+- Home Manager writes the config to `~/.config/catppuccin-bar/config.json`, which the bar
+  watches.
+- After every switch it also runs `catppuccin-bar ipc call bar reload`, in case the watch
+  missed the file being replaced.
+- Run that command yourself after editing a JSON config by hand. Layout and plugin changes
+  apply the same way.
 
 ## Requirements & dependencies
 
