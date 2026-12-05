@@ -184,7 +184,7 @@ internal and may change.
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
     home-manager.url = "github:nix-community/home-manager";
-    quickshell-bar.url = "github:<you>/quickshell-bar";  # or "path:/home/you/.config/quickshell"
+    quickshell-bar.url = "git+ssh://git@github.com/fdABB-Gym-Samuel/qsbar";  # or "path:/home/you/src/qsbar"
   };
 }
 ```
@@ -223,10 +223,107 @@ exec-once = catppuccin-bar
 
 Then start it from your compositor (`exec-once = catppuccin-bar`).
 
+## Configuration reference
+
+Everything you can configure, in one place. With home-manager it's all under
+`programs.catppuccinBar`. Without Nix, the same layout goes in a JSON file (see below).
+
+### Home Manager options
+
+| Option | Type | Default | What it does |
+|---|---|---|---|
+| `enable` | bool | `false` | Install the bar (`catppuccin-bar` on your `PATH`). |
+| `package` | package | this flake's | The bar before your layout and plugins are applied. |
+| `finalPackage` | package, read-only | – | `package` wrapped with your layout and plugins; this is what gets installed. Use it e.g. in your own systemd unit. |
+| `installFonts` | bool | `true` | Install JetBrainsMono Nerd Font (needed for the icons) and enable fontconfig. |
+| `systemd.enable` | bool | `false` | Run the bar as a user service tied to `graphical-session.target`. Otherwise start it yourself (`exec-once = catppuccin-bar`). |
+| `bar.left` | list of names | `[ ]` | Items on the left of the top bar, in order. |
+| `bar.center` | list of names | `[ "clock" ]` | Items in the middle, in order. |
+| `bar.right` | list of names | `[ "cpu" "memory" "network" "bluetooth" "volume" "battery" ]` | Items on the right, in order. |
+| `dashboard.width` | int (px) | `380` | Width of the dashboard shown on an empty workspace. |
+| `dashboard.height` | int (px) | `380` | Its height. |
+| `dashboard.columns` | int | `12` | Grid columns. |
+| `dashboard.rows` | int | `10` | Grid rows. Cell size follows from width/height, columns/rows and gap. |
+| `dashboard.gap` | int (px) | `10` | Space between tiles. |
+| `dashboard.tiles` | list of tiles | today's layout (see `defaults.json`) | The tiles and where they sit; replaces the default list entirely. |
+| `plugins` | list of `{ package; settings; }` | `[ ]` | Plugins, each with its own settings (passed to the plugin as JSON). |
+
+**A tile** is `{ id; col; row; w; h; ifHidden ? null; }`:
+- `col`/`row`: 0-based position of its top-left cell; `w`/`h`: size in cells.
+- `ifHidden = { tile; col ? ; row ? ; w ? ; h ? ; }`: while the tile named `tile` is hidden
+  (e.g. no battery), use this geometry instead; fields you leave out keep the tile's own.
+  It may only grow into the hidden tile's cells.
+
+**Names** in `bar.*` and tile `id`s:
+- built-ins: `clock cpu memory network bluetooth volume battery` (each is both a bar item
+  and a tile);
+- `"<plugin id>"` for a plugin's default item or tile;
+- `"<plugin id>/<name>"` for its other ones.
+`battery` hides itself without a battery, `bluetooth` without an adapter.
+
+**Checked at build time:** overlapping tiles, tiles off the grid, zero sizes, unknown names,
+names used twice, items placed where they have no form (e.g. a bar-only plugin item as a
+tile), bad `ifHidden`, and duplicate or invalid plugin ids. Each fails `home-manager switch`
+/ `nixos-rebuild` with a message naming the entry.
+
+### NixOS module
+
+`programs.catppuccinBar.enable` only installs the `catppuccin-bar` command and the font
+system-wide, with the default layout. For layout and plugins use the home-manager module.
+
+### Without Nix: the JSON config
+
+The bar reads its layout from, in order:
+1. the file named by `CATPPUCCIN_BAR_CONFIG`;
+2. `dev-config.json` next to `shell.qml`, which is watched, so edits apply live;
+3. otherwise `defaults.json` alone.
+
+The keys are the same as the Nix options (`bar`, `dashboard`, `plugins`), and anything you
+leave out comes from `defaults.json`. Copy `dev-config.example.json` to start. Arrays replace
+the default arrays, so a `dashboard.tiles` list must list every tile. Plugins are given by
+absolute file paths:
+
+```json
+{
+  "bar": { "right": ["cpu", "memory", "network", "volume", "battery", "hello"] },
+  "dashboard": { "width": 500, "height": 300, "columns": 4, "rows": 2,
+                 "tiles": [ { "id": "clock", "col": 0, "row": 0, "w": 4, "h": 1 },
+                            { "id": "hello", "col": 0, "row": 1, "w": 2, "h": 1 } ] },
+  "plugins": [{
+    "id": "hello",
+    "barItems": { "default": "/path/to/hello-plugin/HelloPill.qml" },
+    "tiles":    { "default": "/path/to/hello-plugin/HelloTile.qml" },
+    "root": "/path/to/hello-plugin/HelloRoot.qml",
+    "settings": { "greeting": "Hej" }
+  }]
+}
+```
+
+Nothing checks this file the way Nix does. A value of the wrong type is ignored, with a
+warning, and the default is used. An unknown name or a plugin file that fails to load is
+skipped, with an error logged. A broken file falls back to the defaults. Run the bar with its
+QML module on the import path: `QML_IMPORT_PATH=/path/to/qsbar qs -p /path/to/qsbar`.
+
+### Environment variables
+
+| Variable | Effect |
+|---|---|
+| `CATPPUCCIN_BAR_CONFIG` | The JSON config file (the home-manager module sets this in `finalPackage`). |
+| `CATPPUCCIN_BAR_FORCE` | `bar` or `dashboard`: pin the mode, e.g. to look at the dashboard with windows open. |
+| `QML_IMPORT_PATH` | Must include this repo's root (or the package's `lib/qt-6/qml`) so `import CatppuccinBar` works; plugins' module folders are added the same way. |
+| `FONTCONFIG_FILE` | The packaged binary sets a default that includes the Nerd Font; set your own to override. |
+
+### Theme
+
+Colours, sizes, fonts, timings and icons are **not** Nix options. They live in
+[`CatppuccinBar/Theme.qml`](CatppuccinBar/Theme.qml) (Catppuccin Mocha). Change them there,
+or in a fork; plugins use the same `Theme`, so they follow automatically.
+
 ## Requirements & dependencies
 
-- **Compositor:** any `wlr-layer-shell` Wayland compositor (Hyprland, Sway, river, …).
-  The bar is compositor-agnostic — nothing is Hyprland-specific.
+- **Compositor:** a `wlr-layer-shell` Wayland compositor (Hyprland, Sway, river, …).
+  The **dashboard needs Hyprland**: it opens when Hyprland reports an empty workspace (and
+  closes for a shown scratchpad). On other compositors the bar stays a top bar.
 - **Font:** a Nerd Font for the glyphs. The flake installs *JetBrainsMono Nerd Font*;
   if you use your own, set `Theme.font` in `CatppuccinBar/Theme.qml`.
 - **Runtime tools** (bundled into the packaged binary's `PATH`): `ip` (iproute2) for
