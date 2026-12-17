@@ -63,18 +63,25 @@
         "id": "volume",
         "col": 0,
         "row": 7,
-        "w": 6,
+        "w": 4,
+        "h": 3
+      },
+      {
+        "id": "mic",
+        "col": 4,
+        "row": 7,
+        "w": 4,
         "h": 3,
         "ifHidden": {
           "tile": "battery",
-          "w": 12
+          "w": 8
         }
       },
       {
         "id": "battery",
-        "col": 6,
+        "col": 8,
         "row": 7,
-        "w": 6,
+        "w": 4,
         "h": 3
       }
     ]

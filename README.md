@@ -23,6 +23,8 @@ Every system widget on the right is clickable and opens its own **detail popup**
   password prompt for secured networks) — via `nmcli`
 - **Volume** → output device, a draggable volume slider, and a mute toggle
   (scroll the pill directly to change volume)
+- **Microphone** → the same for the default input (a dashboard tile by default;
+  add `"mic"` to the bar to get a pill too)
 - **Battery** → charge state, time remaining, charge/discharge rate, health
 
 The battery pill hides itself automatically on machines without a battery.
@@ -75,7 +77,7 @@ Everything is optional; the defaults are the bar shown above.
 programs.catppuccinBar = {
   enable = true;
 
-  # Top bar: built-ins are clock cpu memory network bluetooth volume battery.
+  # Top bar: built-ins are clock cpu memory network bluetooth volume mic battery.
   bar = {
     left   = [ ];
     center = [ "clock" ];
@@ -94,9 +96,10 @@ programs.catppuccinBar = {
       { id = "cpu";       col = 0; row = 4; w = 4; h = 3; }
       { id = "memory";    col = 4; row = 4; w = 4; h = 3; }
       { id = "network";   col = 8; row = 4; w = 4; h = 3; }
-      { id = "volume";    col = 0; row = 7; w = 6; h = 3;
-        ifHidden = { tile = "battery"; w = 12; }; }     # widen on machines without a battery
-      { id = "battery";   col = 6; row = 7; w = 6; h = 3; }
+      { id = "volume";    col = 0; row = 7; w = 4; h = 3; }
+      { id = "mic";       col = 4; row = 7; w = 4; h = 3;
+        ifHidden = { tile = "battery"; w = 8; }; }      # widen on machines without a battery
+      { id = "battery";   col = 8; row = 7; w = 4; h = 3; }
     ];
   };
 };
@@ -260,7 +263,7 @@ Everything you can configure, in one place. With home-manager it's all under
   It may only grow into the hidden tile's cells.
 
 **Names** in `bar.*` and tile `id`s:
-- built-ins: `clock cpu memory network bluetooth volume battery` (each is both a bar item
+- built-ins: `clock cpu memory network bluetooth volume mic battery` (each is both a bar item
   and a tile);
 - `"<plugin id>"` for a plugin's default item or tile;
 - `"<plugin id>/<name>"` for its other ones.

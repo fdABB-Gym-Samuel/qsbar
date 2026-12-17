@@ -39,9 +39,9 @@ done
 nix build "$here#hello-plugin" --no-link
 nix eval --json --impure --expr "
   let f = builtins.getFlake \"$here\"; sys = builtins.currentSystem; d = f.lib.defaults;
-  # hello takes the battery slot (volume no longer widens into it)
+  # hello takes the battery slot (mic no longer widens into it)
     swap = t: if t.id == \"battery\" then t // { id = \"hello\"; }
-      else if t.id == \"volume\" then builtins.removeAttrs t [ \"ifHidden\" ] else t;
+      else if t ? ifHidden then builtins.removeAttrs t [ \"ifHidden\" ] else t;
     cfg = {
       bar = d.bar // { right = d.bar.right ++ [ \"hello\" ]; };
       dashboard = d.dashboard // { tiles = map swap d.dashboard.tiles; };

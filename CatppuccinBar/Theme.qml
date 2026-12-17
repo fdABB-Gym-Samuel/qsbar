@@ -114,12 +114,18 @@ Singleton {
         volLow:     String.fromCodePoint(0xf057f),  // volume-low
         volOff:     String.fromCodePoint(0xf0581),  // volume-off (muted)
         speaker:    String.fromCodePoint(0xf04c3),  // speaker
+        mic:        String.fromCodePoint(0xf036c),  // microphone
+        micOff:     String.fromCodePoint(0xf036d),  // microphone-off (muted)
         flash:      String.fromCodePoint(0xf0241),  // flash (charging)
         heartPulse: String.fromCodePoint(0xf05f5),  // heart-pulse (health)
         clockFast:  String.fromCodePoint(0xf0fa4)   // clock-fast (time remaining)
     })
 
     // Dynamic icon helpers ------------------------------------------------
+    function micIcon(muted) {
+        return muted ? icons.micOff : icons.mic;
+    }
+
     function volumeIcon(volume, muted) {
         if (muted || volume <= 0.001) return icons.volOff;
         if (volume < 0.34) return icons.volLow;

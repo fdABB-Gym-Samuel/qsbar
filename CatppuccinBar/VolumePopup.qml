@@ -1,15 +1,30 @@
 import QtQuick
 
-// Volume detail popup: device name, draggable slider, mute, and output picker.
+// Volume detail popup: device name, draggable slider, mute, and device picker.
+// `input: true` makes it the microphone popup (default source instead of sink).
 // Reads/controls the shared AudioService.
 DetailPopup {
     id: popup
     contentWidth: 300
-    title: "Volume"
-    headerIcon: Theme.volumeIcon(AudioService.volume, AudioService.muted)
-    headerColor: AudioService.muted ? Theme.overlay0 : Theme.sky
+
+    property bool input: false
+
+    readonly property bool muted: input ? AudioService.micMuted : AudioService.muted
+    readonly property real level: input ? AudioService.micVolume : AudioService.volume
+    readonly property var current: input ? AudioService.source : AudioService.sink
+    readonly property var devices: input ? AudioService.sources : AudioService.sinks
+    readonly property color accent: input ? Theme.mauve : Theme.sky
+
+    function setLevel(v) { if (input) AudioService.setMicVolume(v); else AudioService.setVolume(v); }
+    function toggleMute() { if (input) AudioService.toggleMicMute(); else AudioService.toggleMute(); }
+    function select(n) { if (input) AudioService.selectSource(n); else AudioService.selectSink(n); }
+
+    title: input ? "Microphone" : "Volume"
+    headerIcon: input ? Theme.micIcon(muted) : Theme.volumeIcon(level, muted)
+    headerColor: muted ? Theme.overlay0 : accent
 
     function nodeIcon(n) {
+        if (input) return Theme.icons.mic;
         const s = AudioService.nodeName(n).toLowerCase();
         if (s.indexOf("headphone") >= 0 || s.indexOf("headset") >= 0) return Theme.icons.headphones;
         return Theme.icons.speaker;
@@ -21,7 +36,7 @@ DetailPopup {
 
         Text {
             width: parent.width
-            text: AudioService.deviceName
+            text: popup.input ? AudioService.micName : AudioService.deviceName
             color: Theme.subtext1
             font.family: Theme.font
             font.pixelSize: Theme.fontSizeSmall
@@ -29,8 +44,8 @@ DetailPopup {
         }
 
         Text {
-            text: AudioService.muted ? "Muted" : Math.round(AudioService.volume * 100) + "%"
-            color: AudioService.muted ? Theme.red : Theme.text
+            text: popup.muted ? "Muted" : Math.round(popup.level * 100) + "%"
+            color: popup.muted ? Theme.red : Theme.text
             font.family: Theme.font
             font.pixelSize: Theme.fontSizeLarge
             font.bold: true
@@ -41,7 +56,7 @@ DetailPopup {
             id: slider
             width: parent.width
             height: 20
-            readonly property real value: AudioService.volume
+            readonly property real value: popup.level
 
             Rectangle {
                 id: track
@@ -55,7 +70,7 @@ DetailPopup {
                     width: slider.value * track.width
                     height: parent.height
                     radius: 4
-                    color: AudioService.muted ? Theme.overlay0 : Theme.sky
+                    color: popup.muted ? Theme.overlay0 : popup.accent
                 }
             }
 
@@ -68,7 +83,7 @@ DetailPopup {
                 x: Math.max(0, Math.min(track.width - width, slider.value * track.width - width / 2))
                 color: Theme.text
                 border.width: 2
-                border.color: AudioService.muted ? Theme.overlay0 : Theme.sky
+                border.color: popup.muted ? Theme.overlay0 : popup.accent
             }
 
             MouseArea {
@@ -76,7 +91,7 @@ DetailPopup {
                 anchors.margins: -6          // generous hit area
                 cursorShape: Qt.PointingHandCursor
                 preventStealing: true
-                function apply(mx) { AudioService.setVolume(mx / track.width); }
+                function apply(mx) { popup.setLevel(mx / track.width); }
                 onPressed: (e) => apply(e.x)
                 onPositionChanged: (e) => { if (pressed) apply(e.x); }
             }
@@ -93,13 +108,14 @@ DetailPopup {
                 anchors.centerIn: parent
                 spacing: 8
                 Text {
-                    text: AudioService.muted ? Theme.icons.volOff : Theme.icons.volHigh
-                    color: AudioService.muted ? Theme.red : Theme.sky
+                    text: popup.input ? Theme.micIcon(popup.muted)
+                        : popup.muted ? Theme.icons.volOff : Theme.icons.volHigh
+                    color: popup.muted ? Theme.red : popup.accent
                     font.family: Theme.font
                     font.pixelSize: Theme.iconSize
                 }
                 Text {
-                    text: AudioService.muted ? "Unmute" : "Mute"
+                    text: popup.muted ? "Unmute" : "Mute"
                     color: Theme.text
                     font.family: Theme.font
                     font.pixelSize: Theme.fontSizeSmall
@@ -111,21 +127,21 @@ DetailPopup {
                 anchors.fill: parent
                 hoverEnabled: true
                 cursorShape: Qt.PointingHandCursor
-                onClicked: AudioService.toggleMute()
+                onClicked: popup.toggleMute()
             }
         }
 
-        // ----- Output device picker -----
+        // ----- Device picker -----
         Rectangle {
-            visible: AudioService.sinks.length > 1
+            visible: popup.devices.length > 1
             width: parent.width
             height: 1
             color: Theme.surface0
         }
 
         Text {
-            visible: AudioService.sinks.length > 1
-            text: "Output device"
+            visible: popup.devices.length > 1
+            text: popup.input ? "Input device" : "Output device"
             color: Theme.subtext0
             font.family: Theme.font
             font.pixelSize: Theme.fontSizeSmall
@@ -135,15 +151,15 @@ DetailPopup {
         Column {
             width: parent.width
             spacing: 1
-            visible: AudioService.sinks.length > 1
+            visible: popup.devices.length > 1
 
             Repeater {
-                model: AudioService.sinks
+                model: popup.devices
 
                 delegate: Rectangle {
                     required property var modelData
                     readonly property bool current:
-                        AudioService.sink && modelData && AudioService.sink.id === modelData.id
+                        popup.current && modelData && popup.current.id === modelData.id
                     width: parent.width
                     height: 32
                     radius: 8
@@ -155,7 +171,7 @@ DetailPopup {
                         anchors.leftMargin: 8
                         anchors.verticalCenter: parent.verticalCenter
                         text: popup.nodeIcon(modelData)
-                        color: current ? Theme.sky : Theme.subtext0
+                        color: current ? popup.accent : Theme.subtext0
                         font.family: Theme.font
                         font.pixelSize: Theme.iconSize - 4
                     }
@@ -179,7 +195,7 @@ DetailPopup {
                         anchors.verticalCenter: parent.verticalCenter
                         visible: current
                         text: Theme.icons.check
-                        color: Theme.sky
+                        color: popup.accent
                         font.family: Theme.font
                         font.pixelSize: Theme.iconSize - 2
                     }
@@ -188,7 +204,7 @@ DetailPopup {
                         anchors.fill: parent
                         hoverEnabled: true
                         cursorShape: Qt.PointingHandCursor
-                        onClicked: AudioService.selectSink(modelData)
+                        onClicked: popup.select(modelData)
                     }
                 }
             }

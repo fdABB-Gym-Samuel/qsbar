@@ -5,5 +5,6 @@
   "network": { "bar": "builtins/NetworkItem.qml", "tile": "builtins/NetworkTile.qml" },
   "bluetooth": { "bar": "builtins/BluetoothItem.qml", "tile": "builtins/BluetoothTile.qml" },
   "volume": { "bar": "builtins/VolumeItem.qml", "tile": "builtins/VolumeTile.qml" },
+  "mic": { "bar": "builtins/MicItem.qml", "tile": "builtins/MicTile.qml" },
   "battery": { "bar": "builtins/BatteryItem.qml", "tile": "builtins/BatteryTile.qml" }
 }
