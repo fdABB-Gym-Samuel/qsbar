@@ -105,7 +105,6 @@ Scope {
                 Behavior on opacity { NumberAnimation { duration: Theme.anim } }
 
                 BarSection {
-                    id: leftSection
                     anchors.left: parent.left
                     anchors.leftMargin: 12
                     anchors.verticalCenter: parent.verticalCenter
@@ -114,24 +113,14 @@ Scope {
                     expanded: bar.expanded
                 }
 
-                // Centred, unless a side group has grown close: then it moves
-                // away just enough to keep Theme.sectionGap clear.
                 BarSection {
-                    anchors.verticalCenter: parent.verticalCenter
-                    x: {
-                        const centred = (parent.width - width) / 2;
-                        const maxX = rightSection.x - Theme.sectionGap - width;
-                        const minX = leftSection.x + leftSection.width + Theme.sectionGap;
-                        return Math.round(Math.max(minX, Math.min(centred, maxX)));
-                    }
-                    Behavior on x { NumberAnimation { duration: Theme.anim } }
+                    anchors.centerIn: parent
                     refs: Config.bar.center
                     screen: bar.screen
                     expanded: bar.expanded
                 }
 
                 BarSection {
-                    id: rightSection
                     anchors.right: parent.right
                     anchors.rightMargin: 12
                     anchors.verticalCenter: parent.verticalCenter
