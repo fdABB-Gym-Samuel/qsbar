@@ -110,7 +110,7 @@ in
     installFonts = mkOption {
       type = types.bool;
       default = true;
-      description = "Install JetBrainsMono Nerd Font (required for the glyphs) and enable fontconfig.";
+      description = "Install the bar's fonts (Barlow Condensed for text, Symbols Nerd Font for icons) and enable fontconfig.";
     };
 
     systemd.enable = lib.mkEnableOption "running the bar as a systemd user service bound to graphical-session.target";
@@ -149,7 +149,7 @@ in
       font = mkOption {
         type = types.nullOr types.str;
         default = null;
-        description = "Font family for text and icons (must include Nerd Font glyphs). Default: JetBrainsMono Nerd Font.";
+        description = "Font family for text (icons always use Symbols Nerd Font). Default: Barlow Condensed.";
       };
     };
 
@@ -175,7 +175,7 @@ in
     };
 
     home.packages = [ cfg.finalPackage ]
-      ++ lib.optional cfg.installFonts pkgs.nerd-fonts.jetbrains-mono;
+      ++ lib.optionals cfg.installFonts (self.lib.fontPackages pkgs);
 
     fonts.fontconfig.enable = lib.mkIf cfg.installFonts true;
 

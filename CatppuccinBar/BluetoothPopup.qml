@@ -11,7 +11,7 @@ DetailPopup {
     headerIcon: BluetoothService.connectedDevice ? Theme.icons.bluetoothOn
               : BluetoothService.enabled ? Theme.icons.bluetooth
               :                            Theme.icons.bluetoothOff
-    headerColor: BluetoothService.enabled ? Theme.blue : Theme.overlay0
+    headerColor: BluetoothService.enabled ? Theme.letter : Theme.overlay0
 
     // Scan for nearby devices only while THIS popup is open and the radio is on.
     // Guard on isOpen so the other (closed) instance never fights this one.
@@ -29,14 +29,12 @@ DetailPopup {
         Item {
             width: parent.width
             height: 26
-            Text {
+            Caption {
                 anchors.left: parent.left
                 anchors.verticalCenter: parent.verticalCenter
                 text: "Bluetooth"
-                color: Theme.text
-                font.family: Theme.font
+                color: Theme.letter
                 font.pixelSize: Theme.fontSizeSmall
-                font.bold: true
             }
             // Scanning spinner (shows while discovering).
             Spinner {
@@ -44,29 +42,16 @@ DetailPopup {
                 anchors.rightMargin: 10
                 anchors.verticalCenter: parent.verticalCenter
                 size: 15
-                color: Theme.blue
+                color: Theme.letter
                 visible: BluetoothService.discovering
                 running: visible
             }
-            Rectangle {
+            BoardSwitch {
                 id: sw
                 anchors.right: parent.right
                 anchors.verticalCenter: parent.verticalCenter
-                width: 40; height: 22; radius: 11
-                color: BluetoothService.enabled ? Theme.blue : Theme.surface2
-                Behavior on color { ColorAnimation { duration: Theme.anim } }
-                Rectangle {
-                    width: 16; height: 16; radius: 8
-                    anchors.verticalCenter: parent.verticalCenter
-                    x: BluetoothService.enabled ? parent.width - width - 3 : 3
-                    color: Theme.crust
-                    Behavior on x { NumberAnimation { duration: Theme.anim; easing.type: Easing.OutCubic } }
-                }
-                MouseArea {
-                    anchors.fill: parent
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: BluetoothService.setEnabled(!BluetoothService.enabled)
-                }
+                checked: BluetoothService.enabled
+                onToggled: BluetoothService.setEnabled(!BluetoothService.enabled)
             }
         }
 
@@ -119,18 +104,18 @@ DetailPopup {
                                           || modelData.pairing
                 width: ListView.view.width
                 height: 34
-                radius: 8
-                color: rowMa.containsMouse ? Theme.surface1 : "transparent"
+                radius: Theme.cellRadius
+                color: rowMa.containsMouse ? Theme.rule : "transparent"
 
                 Text {
                     id: devIcon
                     anchors.left: parent.left
                     anchors.leftMargin: 8
                     anchors.verticalCenter: parent.verticalCenter
-                    text: Theme.bluetoothDeviceIcon(modelData.icon)
-                    color: modelData.connected ? Theme.blue
-                         : (modelData.paired || modelData.bonded) ? Theme.text : Theme.overlay0
-                    font.family: Theme.font
+                    text: Theme.lettertoothDeviceIcon(modelData.icon)
+                    color: modelData.connected ? Theme.letter
+                         : (modelData.paired || modelData.bonded) ? Theme.letter : Theme.overlay0
+                    font.family: Theme.iconFont
                     font.pixelSize: Theme.iconSize - 3
                 }
                 Text {
@@ -140,10 +125,10 @@ DetailPopup {
                     anchors.rightMargin: 6
                     anchors.verticalCenter: parent.verticalCenter
                     text: modelData.deviceName || modelData.name || modelData.address
-                    color: Theme.text
+                    color: Theme.letter
                     font.family: Theme.font
                     font.pixelSize: Theme.fontSizeSmall
-                    font.bold: modelData.connected
+                    font.weight: modelData.connected ? Font.DemiBold : Font.Normal
                     elide: Text.ElideRight
                 }
                 Row {
@@ -168,14 +153,14 @@ DetailPopup {
                         visible: busy
                         running: busy
                         size: 14
-                        color: Theme.blue
+                        color: Theme.letter
                         anchors.verticalCenter: parent.verticalCenter
                     }
                     Text {
                         visible: modelData.connected && !busy
                         text: Theme.icons.check
-                        color: Theme.blue
-                        font.family: Theme.font
+                        color: Theme.letter
+                        font.family: Theme.iconFont
                         font.pixelSize: Theme.iconSize - 2
                         anchors.verticalCenter: parent.verticalCenter
                     }

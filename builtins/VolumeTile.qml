@@ -1,7 +1,7 @@
 import QtQuick
 import CatppuccinBar
 
-// Volume tile; scroll to adjust, click for the controls popup.
+// Output volume as a board row; scroll to adjust, click for the controls popup.
 StatTile {
     id: root
 
@@ -13,9 +13,10 @@ StatTile {
 
     icon: Theme.volumeIcon(AudioService.volume, AudioService.muted)
     label: "Volume"
-    accent: AudioService.muted ? Theme.overlay0 : Theme.sky
-    value: AudioService.muted ? "Muted" : Math.round(AudioService.volume * 100) + "%"
-    fill: AudioService.muted ? 0 : AudioService.volume
+    value: AudioService.muted ? "off" : Math.round(AudioService.volume * 100) + "%"
+    tone: AudioService.muted ? "off" : "normal"
+    status: AudioService.muted ? "muted" : AudioService.sink ? "playing" : "no output"
+    fill: AudioService.muted ? -1 : AudioService.volume
     active: popup.isOpen
     onClicked: PopupManager.toggle(popup)
     onWheel: (w) => AudioService.setVolume(AudioService.volume + (w.angleDelta.y > 0 ? 0.05 : -0.05))

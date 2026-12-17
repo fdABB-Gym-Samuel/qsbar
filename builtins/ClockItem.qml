@@ -1,10 +1,9 @@
 import Quickshell
 import QtQuick
-import QtQuick.Layouts
 import CatppuccinBar
 
-// Centered clock + date. Uses Quickshell's SystemClock (ticks on the minute).
-RowLayout {
+// The time in flap cells, the date printed beside it. Ticks on the minute.
+Row {
     id: root
 
     // Item contract: assigned by the bar's loader (see README, "Writing a plugin").
@@ -12,34 +11,26 @@ RowLayout {
     property var screen: null
     property bool expanded: false
     property string pluginId: ""
-    spacing: 9
+    spacing: 8
 
-    SystemClock {
-        id: clock
-        precision: SystemClock.Minutes
+    SystemClock { id: clock; precision: SystemClock.Minutes }
+
+    Row {
+        anchors.verticalCenter: parent.verticalCenter
+        spacing: 3
+        FlapText { text: Qt.formatDateTime(clock.date, "HH"); dims: Theme.flapBar }
+        Text {
+            anchors.verticalCenter: parent.verticalCenter
+            text: ":"
+            color: Theme.caption
+            font.family: Theme.font
+            font.weight: Font.DemiBold
+            font.pixelSize: 16
+        }
+        FlapText { text: Qt.formatDateTime(clock.date, "mm"); dims: Theme.flapBar }
     }
-
-    Text {
-        text: Theme.icons.clock
-        color: Theme.mauve
-        font.family: Theme.font
-        font.pixelSize: Theme.iconSizeSmall
-    }
-
-    Text {
-        text: Qt.formatDateTime(clock.date, "HH:mm")
-        color: Theme.text
-        font.family: Theme.font
-        font.pixelSize: Theme.fontSize
-        font.bold: true
-    }
-
-    Rectangle { implicitWidth: 1; implicitHeight: 13; color: Theme.surface2; radius: 1 }
-
-    Text {
+    Caption {
+        anchors.verticalCenter: parent.verticalCenter
         text: Qt.formatDateTime(clock.date, "ddd d MMM")
-        color: Theme.subtext0
-        font.family: Theme.font
-        font.pixelSize: Theme.fontSize
     }
 }

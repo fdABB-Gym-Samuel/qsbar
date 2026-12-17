@@ -1,21 +1,34 @@
 import QtQuick
 
-// A slim rounded progress bar. value is 0..1.
-Rectangle {
+// A segmented level: lit segments are the value, the rest stay dark. value is
+// 0..1. The tone colours the lit segments (or pass `fill` from older code).
+Item {
     id: meter
+
     property real value: 0
-    property color fill: Theme.mauve
+    property string tone: ""
+    property color fill: Theme.letter
+    property int segments: 10
 
-    implicitHeight: 6
+    readonly property color lit: Theme.toneColor(tone !== "" ? tone : Theme.toneFromAccent(fill))
+    readonly property int litCount: Math.round(Math.max(0, Math.min(1, value)) * segments)
+
     implicitWidth: 200
-    radius: height / 2
-    color: Theme.surface0
+    implicitHeight: 8
 
-    Rectangle {
-        width: Math.max(0, Math.min(1, meter.value)) * meter.width
-        height: meter.height
-        radius: height / 2
-        color: meter.fill
-        Behavior on width { NumberAnimation { duration: Theme.anim } }
+    Row {
+        anchors.fill: parent
+        spacing: 2
+        Repeater {
+            model: meter.segments
+            Rectangle {
+                required property int index
+                width: (meter.width - 2 * (meter.segments - 1)) / meter.segments
+                height: meter.height
+                radius: 1
+                color: index < meter.litCount ? meter.lit : Theme.rule
+                Behavior on color { ColorAnimation { duration: Theme.anim } }
+            }
+        }
     }
 }

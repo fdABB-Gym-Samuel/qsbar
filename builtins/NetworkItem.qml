@@ -1,8 +1,7 @@
 import QtQuick
 import CatppuccinBar
 
-// Connection status from the default route; click for details + Wi-Fi management.
-// Values come from the shared NetInfo service; the popup is a shared component.
+// Connection from the default route; click for details + Wi-Fi management.
 Pill {
     id: root
 
@@ -14,14 +13,10 @@ Pill {
 
     readonly property string netState: NetInfo.netState   // "wifi" | "eth" | "disconnected"
 
-    accent: netState === "disconnected" ? Theme.red : Theme.green
-    iconSize: Theme.iconSizeSmall
-    icon: netState === "wifi" ? Theme.icons.wifi
-        : netState === "eth"  ? Theme.icons.ethernet
-        :                       Theme.icons.wifiOff
-    label: netState === "wifi" ? (NetInfo.ssid !== "" ? NetInfo.ssid : "Wi-Fi")
-         : netState === "eth"  ? "Wired"
-         :                       "Offline"
+    icon: netState === "wifi" ? Theme.icons.wifi : netState === "eth" ? Theme.icons.ethernet : Theme.icons.wifiOff
+    label: netState === "wifi" ? (NetInfo.ssid !== "" ? NetInfo.ssid : "wi-fi")
+         : netState === "eth" ? "wired" : "offline"
+    tone: netState === "disconnected" ? "alarm" : NetInfo.captivePortal ? "attention" : "normal"
     active: popup.isOpen
     onClicked: PopupManager.toggle(popup)
 

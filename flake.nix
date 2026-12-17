@@ -18,6 +18,9 @@
     {
       # ---- Library: for the home-manager module and for plugin authors ----
       lib = barLib // {
+        # The fonts the bar draws with: Barlow Condensed (text), Symbols Nerd Font (icons).
+        fontPackages = pkgs: [ pkgs.barlow pkgs.nerd-fonts.symbols-only ];
+
         # Build a bar plugin from a directory holding a QML module (with qmldir).
         #   catppuccin-bar.lib.mkPlugin pkgs { pname; src; id; qmlModule;
         #     barItems ? {}; tiles ? {}; root ? null; runtimeInputs ? []; qtModules ? []; }
@@ -42,12 +45,10 @@
       # ---- Runnable package: wraps `qs` to launch this config from the store ----
       packages = forAllSystems ({ pkgs, system }:
         let
-          # Bundle the Nerd Font so `nix run` finds the glyphs even when the font
-          # isn't installed on the host. Without this, fontconfig can't resolve
-          # "JetBrainsMono Nerd Font" and Qt substitutes a fallback that renders
-          # the icon codepoints at the wrong (smaller) size.
+          # Bundle the fonts so `nix run` finds them even when they aren't installed
+          # on the host: Barlow Condensed for text, Symbols Nerd Font for icons.
           fontsConf = pkgs.makeFontsConf {
-            fontDirectories = [ pkgs.nerd-fonts.jetbrains-mono ];
+            fontDirectories = self.lib.fontPackages pkgs;
           };
         in
         {
@@ -111,10 +112,13 @@
       # ---- `nix develop`: live-edit with `qs -p .` ----
       devShells = forAllSystems ({ pkgs, ... }: {
         default = pkgs.mkShell {
+          # Headless screenshots draw with exactly the fonts the package bundles.
+          FONTCONFIG_FILE = pkgs.makeFontsConf { fontDirectories = self.lib.fontPackages pkgs; };
           packages = [
             pkgs.quickshell
             pkgs.qt6.qtdeclarative           # qmllint / qmlformat / qml
-            pkgs.nerd-fonts.jetbrains-mono
+            pkgs.barlow
+            pkgs.nerd-fonts.symbols-only
             pkgs.iproute2
             pkgs.wirelesstools
             pkgs.networkmanager
@@ -256,7 +260,7 @@
 
           config = lib.mkIf cfg.enable {
             environment.systemPackages = [ self.packages.${pkgs.stdenv.hostPlatform.system}.default ];
-            fonts.packages = [ pkgs.nerd-fonts.jetbrains-mono ];
+            fonts.packages = self.lib.fontPackages pkgs;
           };
         };
     };

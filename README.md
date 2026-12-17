@@ -1,8 +1,12 @@
 # Catppuccin Quickshell bar
 
-A good-looking floating top bar for [Quickshell](https://quickshell.outfoxxed.me),
-themed with **Catppuccin Mocha**. Ships as a Nix flake: hack on it live with
-`nix develop`, or import the module into your system/home-manager flake.
+A floating top bar for [Quickshell](https://quickshell.outfoxxed.me) drawn like a
+station **departure board**: every reading sits in split-flap cells that flip when
+it changes, and the only colour that speaks is a state (amber for something that
+needs you, red for something failing). The colours come from the theme palette,
+Catppuccin Mocha unless you pass your own (e.g. from your wallpaper). Ships as a Nix
+flake: hack on it live with `nix develop`, or import the module into your
+system/home-manager flake.
 
 ![layout](https://img.shields.io/badge/layout-clock%20%C2%B7%20cpu%20ram%20net%20vol%20bat-cba6f7)
 
@@ -10,10 +14,12 @@ themed with **Catppuccin Mocha**. Ships as a Nix flake: hack on it live with
 
 | Section | Widget |
 |---------|--------|
-| Center  | Clock + date |
-| Right   | CPU %, RAM %, network, volume, battery |
+| Center  | Clock (flaps) + date |
+| Right   | CPU %, RAM %, network, Bluetooth, volume, battery |
 
-Every system widget on the right is clickable and opens its own **detail popup**
+On an empty workspace the bar turns into **the board**: a big flap clock and one
+ruled row per item (lamp, name, reading, meter, status). Every bar cell and board
+row is clickable and opens its own **detail popup**
 (opening one closes any other):
 
 - **CPU** → usage, core count, load average, uptime
@@ -22,13 +28,14 @@ Every system widget on the right is clickable and opens its own **detail popup**
   toggle the radio, scan/list nearby networks, and click to connect (with a
   password prompt for secured networks) — via `nmcli`
 - **Volume** → output device, a draggable volume slider, and a mute toggle
-  (scroll the pill directly to change volume)
-- **Microphone** → the same for the default input (a dashboard tile by default;
-  add `"mic"` to the bar to get a pill too)
+  (scroll the cell directly to change volume)
+- **Microphone** → the same for the default input (a board row by default; add
+  `"mic"` to the bar to get a cell too). A muted mic is amber.
 - **Battery** → charge state, time remaining, charge/discharge rate, health
 
-The battery pill hides itself automatically on machines without a battery.
-Material Design glyphs are used throughout so every icon is crisp and unambiguous.
+In the bar, battery and Bluetooth drop out on machines without them; on the board
+their rows stay, printed grey ("NO BATTERY", "NO ADAPTER"). Text is set in Barlow
+Condensed, icons are Material Design glyphs from Symbols Nerd Font.
 
 ## Try it right now
 
@@ -84,22 +91,22 @@ programs.catppuccinBar = {
     right  = [ "cpu" "memory" "network" "bluetooth" "volume" "battery" ];
   };
 
-  # Dashboard (shown when the workspace is empty): a grid of tiles.
+  # Dashboard (shown when the workspace is empty): the board, a grid of tiles
+  # inside one frame. Full-width one-row tiles read as board rows; narrower
+  # tiles stack their name, reading and status.
   dashboard = {
-    width = 380; height = 380;   # pixels
+    width = 600; height = 476;   # pixels, frame included
     columns = 12; rows = 10;     # cell size follows from these and the gap
-    gap = 10;
+    gap = 0;
     tiles = [
-      { id = "clock";     col = 0; row = 0; w = 8; h = 4;
-        ifHidden = { tile = "bluetooth"; w = 12; }; }   # widen when there is no Bluetooth
-      { id = "bluetooth"; col = 8; row = 0; w = 4; h = 4; }
-      { id = "cpu";       col = 0; row = 4; w = 4; h = 3; }
-      { id = "memory";    col = 4; row = 4; w = 4; h = 3; }
-      { id = "network";   col = 8; row = 4; w = 4; h = 3; }
-      { id = "volume";    col = 0; row = 7; w = 4; h = 3; }
-      { id = "mic";       col = 4; row = 7; w = 4; h = 3;
-        ifHidden = { tile = "battery"; w = 8; }; }      # widen on machines without a battery
-      { id = "battery";   col = 8; row = 7; w = 4; h = 3; }
+      { id = "clock";     col = 0; row = 0; w = 12; h = 3; }
+      { id = "cpu";       col = 0; row = 3; w = 12; h = 1; }
+      { id = "memory";    col = 0; row = 4; w = 12; h = 1; }
+      { id = "network";   col = 0; row = 5; w = 12; h = 1; }
+      { id = "bluetooth"; col = 0; row = 6; w = 12; h = 1; }
+      { id = "volume";    col = 0; row = 7; w = 12; h = 1; }
+      { id = "mic";       col = 0; row = 8; w = 12; h = 1; }
+      { id = "battery";   col = 0; row = 9; w = 12; h = 1; }
     ];
   };
 };
@@ -175,7 +182,16 @@ windows, `IpcHandler`s (bind them to keys in your compositor with
 
 **Stable API** (`import CatppuccinBar`): `Theme`, `PopupManager`, `Config`
 and the components `Tile`, `StatTile`, `Pill`, `DetailPopup`, `PopupRow`,
-`Meter`, `Spinner`, `Separator`. The services (`SysInfo`, `NetInfo`,
+`Meter`, `Spinner`, `Separator`, `FlapText`, `Flap`, `Lamp`, `Caption`,
+`BoardButton`, `BoardSwitch`, `BoardSlider`.
+
+To fit the board, say what state a reading is in rather than picking a colour:
+`Pill` and `StatTile` take `tone` (`"normal"`, `"attention"`, `"alarm"` or
+`"off"`); `Pill` also takes `caption` (a printed label before the flaps) and
+`cells` (pad the reading so it doesn't jump), `StatTile` takes `status` (the
+right-hand word) and `cells`. Older plugins that set `accent` still work: red
+reads as alarm, peach/yellow as attention, overlay0 as off, anything else as
+normal. `Theme.toneColor(tone)` gives the colour for your own drawing. The services (`SysInfo`, `NetInfo`,
 `AudioService`, `BluetoothService`, `HyprSpecial`) are importable but
 internal and may change.
 
@@ -204,7 +220,7 @@ In your home-manager configuration:
 
   programs.catppuccinBar = {
     enable = true;
-    installFonts = true;   # installs JetBrainsMono Nerd Font (default: true)
+    installFonts = true;   # installs Barlow Condensed + Symbols Nerd Font (default: true)
     systemd.enable = true; # optional: run as a graphical-session user service
   };
 }
@@ -241,7 +257,7 @@ Everything you can configure, in one place. With home-manager it's all under
 | `enable` | bool | `false` | Install the bar (`catppuccin-bar` on your `PATH`). |
 | `package` | package | this flake's | The bar before your layout and plugins are applied. |
 | `finalPackage` | package, read-only | – | `package` wrapped with your layout and plugins; this is what gets installed. Use it e.g. in your own systemd unit. |
-| `installFonts` | bool | `true` | Install JetBrainsMono Nerd Font (needed for the icons) and enable fontconfig. |
+| `installFonts` | bool | `true` | Install Barlow Condensed and Symbols Nerd Font and enable fontconfig. |
 | `systemd.enable` | bool | `false` | Run the bar as a user service tied to `graphical-session.target`. Otherwise start it yourself (`exec-once = catppuccin-bar`). |
 | `bar.left` | list of names | `[ ]` | Items on the left of the top bar, in order. |
 | `bar.center` | list of names | `[ "clock" ]` | Items in the middle, in order. |
@@ -254,7 +270,7 @@ Everything you can configure, in one place. With home-manager it's all under
 | `dashboard.tiles` | list of tiles | today's layout (see `defaults.json`) | The tiles and where they sit; replaces the default list entirely. |
 | `plugins` | list of `{ package; settings; }` | `[ ]` | Plugins, each with its own settings (passed to the plugin as JSON). |
 | `theme.colors` | attrs of `"#rrggbb"` / `"#rrggbbaa"` | `{ }` (Catppuccin Mocha) | Override palette colours by name, e.g. `{ base = "#1e1e2e"; mauve = "#cba6f7"; }`. Names: `crust mantle base surface0 surface1 surface2 overlay0 text subtext0 subtext1 rosewater flamingo pink mauve red maroon peach yellow green teal sky sapphire blue lavender`. |
-| `theme.font` | string or null | `null` (JetBrainsMono Nerd Font) | Font family for text and icons; it needs the Nerd Font glyphs. |
+| `theme.font` | string or null | `null` (Barlow Condensed) | Font family for text. Icons always use Symbols Nerd Font. |
 
 **A tile** is `{ id; col; row; w; h; ifHidden ? null; }`:
 - `col`/`row`: 0-based position of its top-left cell; `w`/`h`: size in cells.
@@ -319,7 +335,8 @@ QML module on the import path: `QML_IMPORT_PATH=/path/to/qsbar qs -p /path/to/qs
 | `CATPPUCCIN_BAR_CONFIG` | The JSON config file (the home-manager module sets this in `finalPackage`). It is watched; edits apply live. |
 | `CATPPUCCIN_BAR_FORCE` | `bar` or `dashboard`: pin the mode, e.g. to look at the dashboard with windows open. |
 | `QML_IMPORT_PATH` | Must include this repo's root (or the package's `lib/qt-6/qml`) so `import CatppuccinBar` works; plugins' module folders are added the same way. |
-| `FONTCONFIG_FILE` | The packaged binary sets a default that includes the Nerd Font; set your own to override. |
+| `FONTCONFIG_FILE` | The packaged binary sets a default that includes its fonts; set your own to override. |
+| `CATPPUCCIN_BAR_POPUP` | Development: open the popup with this title (e.g. `volume`) at start, for screenshots. |
 
 ### Theme and live reload
 
@@ -341,8 +358,8 @@ automatically. Sizes, timings and icons stay in
 - **Compositor:** a `wlr-layer-shell` Wayland compositor (Hyprland, Sway, river, …).
   The **dashboard needs Hyprland**: it opens when Hyprland reports an empty workspace (and
   closes for a shown scratchpad). On other compositors the bar stays a top bar.
-- **Font:** a Nerd Font for the glyphs. The flake installs *JetBrainsMono Nerd Font*;
-  if you use your own, set `Theme.font` in `CatppuccinBar/Theme.qml`.
+- **Fonts:** *Barlow Condensed* for text and *Symbols Nerd Font* for icons; the flake
+  bundles both and the modules install them. `theme.font` changes the text face.
 - **Runtime tools** (bundled into the packaged binary's `PATH`): `ip` (iproute2) for
   the network status, `iwgetid` (wireless-tools, optional) for the Wi-Fi SSID,
   `nmcli` (NetworkManager) for Wi-Fi management, and coreutils. Network *status*

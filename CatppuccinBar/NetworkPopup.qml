@@ -9,8 +9,8 @@ DetailPopup {
     headerIcon: NetInfo.netState === "wifi" ? Theme.icons.wifi
               : NetInfo.netState === "eth"  ? Theme.icons.ethernet
               :                               Theme.icons.wifiOff
-    headerColor: NetInfo.captivePortal ? Theme.yellow
-               : NetInfo.netState === "disconnected" ? Theme.red : Theme.green
+    headerColor: NetInfo.captivePortal ? Theme.attention
+               : NetInfo.netState === "disconnected" ? Theme.alarm : Theme.letter
 
     // Opens a plain-HTTP page; a captive portal intercepts it and redirects to
     // its sign-in page in the user's default browser.
@@ -21,11 +21,11 @@ DetailPopup {
     Rectangle {
         width: parent.width
         visible: NetInfo.captivePortal
-        radius: 10
-        color: portalMa.containsMouse ? Qt.rgba(Theme.yellow.r, Theme.yellow.g, Theme.yellow.b, 0.18)
-                                      : Qt.rgba(Theme.yellow.r, Theme.yellow.g, Theme.yellow.b, 0.10)
+        radius: Theme.cellRadius
+        color: portalMa.containsMouse ? Qt.rgba(Theme.attention.r, Theme.attention.g, Theme.attention.b, 0.18)
+                                      : Qt.rgba(Theme.attention.r, Theme.attention.g, Theme.attention.b, 0.10)
         border.width: 1
-        border.color: Theme.yellow
+        border.color: Theme.attention
         implicitHeight: portalRow.implicitHeight + 18
 
         Row {
@@ -36,8 +36,8 @@ DetailPopup {
             spacing: 9
             Text {
                 text: Theme.icons.web
-                color: Theme.yellow
-                font.family: Theme.font
+                color: Theme.attention
+                font.family: Theme.iconFont
                 font.pixelSize: Theme.iconSizeLarge
                 anchors.verticalCenter: parent.verticalCenter
             }
@@ -47,10 +47,10 @@ DetailPopup {
                 spacing: 1
                 Text {
                     text: "Sign in to network"
-                    color: Theme.text
+                    color: Theme.letter
                     font.family: Theme.font
                     font.pixelSize: Theme.fontSizeSmall
-                    font.bold: true
+                    font.weight: Font.DemiBold
                 }
                 Text {
                     width: parent.width
@@ -82,7 +82,7 @@ DetailPopup {
             width: parent.width
             visible: NetInfo.netState === "wifi" && NetInfo.signalPct > 0
             value: NetInfo.signalPct / 100
-            fill: NetInfo.signalPct > 60 ? Theme.green : NetInfo.signalPct > 30 ? Theme.peach : Theme.red
+            fill: NetInfo.signalPct > 60 ? Theme.letter : NetInfo.signalPct > 30 ? Theme.attention : Theme.alarm
         }
 
         PopupRow { label: "IP address"; value: NetInfo.ip || "—"; visible: NetInfo.ip !== "" }

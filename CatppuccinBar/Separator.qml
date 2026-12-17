@@ -1,9 +1,8 @@
 import QtQuick
 
-// A thin vertical divider used to separate bar widgets.
+// A column rule between bar cells.
 Rectangle {
     implicitWidth: 1
-    implicitHeight: 15
-    radius: 1
-    color: Theme.surface1
+    implicitHeight: 20
+    color: Theme.rule
 }

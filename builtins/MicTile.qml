@@ -1,7 +1,7 @@
 import QtQuick
 import CatppuccinBar
 
-// Microphone (default source) tile; scroll to adjust, click for the controls popup.
+// Microphone as a board row; scroll to adjust, click for the controls popup.
 StatTile {
     id: root
 
@@ -13,10 +13,10 @@ StatTile {
 
     icon: Theme.micIcon(AudioService.micMuted || !AudioService.hasMic)
     label: "Microphone"
-    accent: AudioService.micMuted || !AudioService.hasMic ? Theme.overlay0 : Theme.mauve
-    value: !AudioService.hasMic ? "None"
-        : AudioService.micMuted ? "Muted" : Math.round(AudioService.micVolume * 100) + "%"
-    fill: AudioService.micMuted ? 0 : AudioService.micVolume
+    value: !AudioService.hasMic ? "none" : AudioService.micMuted ? "off" : Math.round(AudioService.micVolume * 100) + "%"
+    tone: !AudioService.hasMic ? "off" : AudioService.micMuted ? "attention" : "normal"
+    status: !AudioService.hasMic ? "no input" : AudioService.micMuted ? "muted" : "live"
+    fill: AudioService.micMuted || !AudioService.hasMic ? -1 : AudioService.micVolume
     active: popup.isOpen
     onClicked: PopupManager.toggle(popup)
     onWheel: (w) => AudioService.setMicVolume(AudioService.micVolume + (w.angleDelta.y > 0 ? 0.05 : -0.05))

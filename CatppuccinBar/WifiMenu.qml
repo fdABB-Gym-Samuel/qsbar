@@ -189,41 +189,30 @@ exec nmcli connection up "$ssid"
     Item {
         width: parent.width
         height: 26
-        Text {
+        Caption {
             anchors.left: parent.left
             anchors.verticalCenter: parent.verticalCenter
             text: "Wi-Fi"
-            color: Theme.text
-            font.family: Theme.font
+            color: Theme.letter
             font.pixelSize: Theme.fontSizeSmall
-            font.bold: true
         }
         Text {
             anchors.right: sw.left
             anchors.rightMargin: 8
             anchors.verticalCenter: parent.verticalCenter
             text: Theme.icons.refresh
-            color: refreshMa.containsMouse ? Theme.blue : Theme.subtext0
-            font.family: Theme.font
+            color: refreshMa.containsMouse ? Theme.letter : Theme.subtext0
+            font.family: Theme.iconFont
             font.pixelSize: Theme.iconSize - 2
             visible: wifi.wifiEnabled && wifi.nmAvailable
             MouseArea { id: refreshMa; anchors.fill: parent; anchors.margins: -4; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: wifi.refresh() }
         }
-        Rectangle {
+        BoardSwitch {
             id: sw
             anchors.right: parent.right
             anchors.verticalCenter: parent.verticalCenter
-            width: 40; height: 22; radius: 11
-            color: wifi.wifiEnabled ? Theme.green : Theme.surface2
-            Behavior on color { ColorAnimation { duration: Theme.anim } }
-            Rectangle {
-                width: 16; height: 16; radius: 8
-                anchors.verticalCenter: parent.verticalCenter
-                x: wifi.wifiEnabled ? parent.width - width - 3 : 3
-                color: Theme.crust
-                Behavior on x { NumberAnimation { duration: Theme.anim; easing.type: Easing.OutCubic } }
-            }
-            MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: wifi.toggleWifi() }
+            checked: wifi.wifiEnabled
+            onToggled: wifi.toggleWifi()
         }
     }
 
@@ -231,7 +220,7 @@ exec nmcli connection up "$ssid"
         width: parent.width
         visible: !wifi.nmAvailable
         text: "NetworkManager (nmcli) not available."
-        color: Theme.red
+        color: Theme.alarm
         font.family: Theme.font
         font.pixelSize: Theme.fontSizeSmall
         wrapMode: Text.WordWrap
@@ -241,8 +230,8 @@ exec nmcli connection up "$ssid"
         width: parent.width
         visible: wifi.status !== "" && wifi.nmAvailable
         text: wifi.status
-        color: wifi.status.startsWith("Failed") ? Theme.red
-             : wifi.status.startsWith("Connected") ? Theme.green : Theme.subtext1
+        color: wifi.status.startsWith("Failed") ? Theme.alarm
+             : wifi.status.startsWith("Connected") ? Theme.letter : Theme.subtext1
         font.family: Theme.font
         font.pixelSize: Theme.fontSizeSmall
         wrapMode: Text.WordWrap
@@ -284,8 +273,8 @@ exec nmcli connection up "$ssid"
             required property var modelData
             width: ListView.view.width
             height: 34
-            radius: 8
-            color: rowMa.containsMouse ? Theme.surface1 : "transparent"
+            radius: Theme.cellRadius
+            color: rowMa.containsMouse ? Theme.rule : "transparent"
 
             Text {
                 id: sig
@@ -293,10 +282,10 @@ exec nmcli connection up "$ssid"
                 anchors.leftMargin: 8
                 anchors.verticalCenter: parent.verticalCenter
                 text: Theme.wifiStrengthIcon(modelData.signal)
-                color: modelData.active ? Theme.green
-                     : modelData.signal > 55 ? Theme.text
+                color: modelData.active ? Theme.letter
+                     : modelData.signal > 55 ? Theme.letter
                      : modelData.signal > 30 ? Theme.subtext0 : Theme.overlay0
-                font.family: Theme.font
+                font.family: Theme.iconFont
                 font.pixelSize: Theme.iconSize
             }
             Text {
@@ -306,10 +295,10 @@ exec nmcli connection up "$ssid"
                 anchors.rightMargin: 6
                 anchors.verticalCenter: parent.verticalCenter
                 text: modelData.ssid
-                color: Theme.text
+                color: Theme.letter
                 font.family: Theme.font
                 font.pixelSize: Theme.fontSizeSmall
-                font.bold: modelData.active
+                font.weight: modelData.active ? Font.DemiBold : Font.Normal
                 elide: Text.ElideRight
             }
             Row {
@@ -322,15 +311,15 @@ exec nmcli connection up "$ssid"
                     visible: modelData.security !== ""
                     text: Theme.icons.lock
                     color: Theme.subtext0
-                    font.family: Theme.font
+                    font.family: Theme.iconFont
                     font.pixelSize: Theme.fontSizeSmall
                     anchors.verticalCenter: parent.verticalCenter
                 }
                 Text {
                     visible: modelData.active
                     text: Theme.icons.check
-                    color: Theme.green
-                    font.family: Theme.font
+                    color: Theme.letter
+                    font.family: Theme.iconFont
                     font.pixelSize: Theme.iconSize - 2
                     anchors.verticalCenter: parent.verticalCenter
                 }
@@ -385,9 +374,9 @@ exec nmcli connection up "$ssid"
             id: pwCard
             anchors.fill: parent
             radius: Theme.popupRadius
-            color: Qt.rgba(Theme.mantle.r, Theme.mantle.g, Theme.mantle.b, 1.0)
+            color: Qt.rgba(Theme.board.r, Theme.board.g, Theme.board.b, 1.0)
             border.width: 1
-            border.color: Theme.surface1
+            border.color: Theme.rule
             implicitHeight: pwCol.implicitHeight + Theme.popupPad * 2
 
             Column {
@@ -402,8 +391,8 @@ exec nmcli connection up "$ssid"
                     spacing: 9
                     Text {
                         text: wifi.pendingIsEnterprise ? Theme.icons.account : Theme.icons.lock
-                        color: Theme.blue
-                        font.family: Theme.font
+                        color: Theme.letter
+                        font.family: Theme.iconFont
                         font.pixelSize: Theme.iconSizeLarge
                         anchors.verticalCenter: parent.verticalCenter
                     }
@@ -414,10 +403,10 @@ exec nmcli connection up "$ssid"
                         Text {
                             width: parent.width
                             text: wifi.pendingSsid
-                            color: Theme.text
+                            color: Theme.letter
                             font.family: Theme.font
                             font.pixelSize: Theme.fontSizeLarge
-                            font.bold: true
+                            font.weight: Font.DemiBold
                             elide: Text.ElideRight
                         }
                         Text {
@@ -434,21 +423,21 @@ exec nmcli connection up "$ssid"
                 Rectangle {
                     width: parent.width
                     height: 36
-                    radius: 9
+                    radius: Theme.cellRadius
                     visible: wifi.pendingIsEnterprise
                     color: Theme.surface0
                     border.width: 1
-                    border.color: userField.activeFocus ? Theme.blue : Theme.surface1
+                    border.color: userField.activeFocus ? Theme.letter : Theme.rule
                     TextInput {
                         id: userField
                         anchors.fill: parent
                         anchors.leftMargin: 12
                         anchors.rightMargin: 12
                         verticalAlignment: TextInput.AlignVCenter
-                        color: Theme.text
+                        color: Theme.letter
                         font.family: Theme.font
                         font.pixelSize: Theme.fontSizeSmall
-                        selectionColor: Theme.blue
+                        selectionColor: Theme.surface2
                         selectByMouse: true
                         clip: true
                         onAccepted: pwField.forceActiveFocus()
@@ -469,10 +458,10 @@ exec nmcli connection up "$ssid"
                 Rectangle {
                     width: parent.width
                     height: 36
-                    radius: 9
+                    radius: Theme.cellRadius
                     color: Theme.surface0
                     border.width: 1
-                    border.color: pwField.activeFocus ? Theme.blue : Theme.surface1
+                    border.color: pwField.activeFocus ? Theme.letter : Theme.rule
                     TextInput {
                         id: pwField
                         anchors.fill: parent
@@ -480,10 +469,10 @@ exec nmcli connection up "$ssid"
                         anchors.rightMargin: 12
                         verticalAlignment: TextInput.AlignVCenter
                         echoMode: TextInput.Password
-                        color: Theme.text
+                        color: Theme.letter
                         font.family: Theme.font
                         font.pixelSize: Theme.fontSizeSmall
-                        selectionColor: Theme.blue
+                        selectionColor: Theme.surface2
                         selectByMouse: true
                         clip: true
                         focus: true
@@ -506,7 +495,7 @@ exec nmcli connection up "$ssid"
                     width: parent.width
                     visible: wifi.status.startsWith("Failed") || wifi.status.startsWith("Password")
                     text: wifi.status
-                    color: Theme.red
+                    color: Theme.alarm
                     font.family: Theme.font
                     font.pixelSize: Theme.fontSizeSmall
                     wrapMode: Text.WordWrap
@@ -515,46 +504,16 @@ exec nmcli connection up "$ssid"
                 Row {
                     width: parent.width
                     spacing: 8
-                    Rectangle {
+                    BoardButton {
                         width: (parent.width - 8) / 2
-                        height: 32
-                        radius: 8
-                        color: dConn.containsMouse ? Theme.blue : Theme.surface1
-                        Text {
-                            anchors.centerIn: parent
-                            text: "Connect"
-                            color: dConn.containsMouse ? Theme.crust : Theme.text
-                            font.family: Theme.font
-                            font.pixelSize: Theme.fontSizeSmall
-                            font.bold: true
-                        }
-                        MouseArea {
-                            id: dConn
-                            anchors.fill: parent
-                            hoverEnabled: true
-                            cursorShape: Qt.PointingHandCursor
-                            onClicked: pwDialog.submit()
-                        }
+                        text: "Connect"
+                        onClicked: pwDialog.submit()
                     }
-                    Rectangle {
+                    BoardButton {
                         width: (parent.width - 8) / 2
-                        height: 32
-                        radius: 8
-                        color: dCanc.containsMouse ? Theme.surface2 : Theme.surface1
-                        Text {
-                            anchors.centerIn: parent
-                            text: "Cancel"
-                            color: Theme.text
-                            font.family: Theme.font
-                            font.pixelSize: Theme.fontSizeSmall
-                        }
-                        MouseArea {
-                            id: dCanc
-                            anchors.fill: parent
-                            hoverEnabled: true
-                            cursorShape: Qt.PointingHandCursor
-                            onClicked: pwDialog.dismiss()
-                        }
+                        text: "Cancel"
+                        tone: "off"
+                        onClicked: pwDialog.dismiss()
                     }
                 }
             }

@@ -11,7 +11,11 @@ Item {
     property var screen: null
     property bool expanded: false
 
-    readonly property var cfg: Config.dashboard
+    // The grid lays tiles out inside the board frame's margin.
+    readonly property var cfg: {
+        const d = Config.dashboard;
+        return Object.assign({}, d, { width: d.width - 2 * Theme.boardPad, height: d.height - 2 * Theme.boardPad });
+    }
     width: cfg.width
     height: cfg.height
 

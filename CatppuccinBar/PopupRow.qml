@@ -1,33 +1,30 @@
 import QtQuick
 
-// A label on the left, a value on the right — one line in a detail popup.
+// A printed label on the left, the value on the right: one line in a popup.
 Item {
     id: r
     property string label: ""
     property string value: ""
-    property color valueColor: Theme.text
+    property color valueColor: Theme.letter
 
     width: parent ? parent.width : 220
-    implicitHeight: 20
+    implicitHeight: 22
 
-    Text {
+    Caption {
         anchors.left: parent.left
         anchors.verticalCenter: parent.verticalCenter
         text: r.label
-        color: Theme.subtext0
-        font.family: Theme.font
-        font.pixelSize: Theme.fontSizeSmall
     }
 
     Text {
         anchors.right: parent.right
         anchors.verticalCenter: parent.verticalCenter
-        anchors.left: undefined
         text: r.value
-        color: r.valueColor
+        color: Theme.toneColor(Theme.toneFromAccent(r.valueColor))
         font.family: Theme.font
-        font.pixelSize: Theme.fontSizeSmall
-        font.bold: true
+        font.weight: Font.Medium
+        font.pixelSize: Theme.fontSize
+        font.letterSpacing: 0.6
         elide: Text.ElideLeft
         horizontalAlignment: Text.AlignRight
         width: Math.min(implicitWidth, r.width * 0.65)

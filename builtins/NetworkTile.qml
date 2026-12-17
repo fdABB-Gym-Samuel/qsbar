@@ -1,7 +1,7 @@
 import QtQuick
 import CatppuccinBar
 
-// Network status tile (Wi-Fi signal as a meter); click for details + Wi-Fi management.
+// Network as a board row (Wi-Fi signal as the meter); click for details + Wi-Fi.
 StatTile {
     id: root
 
@@ -11,15 +11,17 @@ StatTile {
     property bool expanded: false
     property string pluginId: ""
 
-    icon: NetInfo.netState === "wifi" ? Theme.icons.wifi
-        : NetInfo.netState === "eth"  ? Theme.icons.ethernet
-        :                               Theme.icons.wifiOff
+    readonly property string netState: NetInfo.netState
+
+    icon: netState === "wifi" ? Theme.icons.wifi : netState === "eth" ? Theme.icons.ethernet : Theme.icons.wifiOff
     label: "Network"
-    accent: NetInfo.netState === "disconnected" ? Theme.red : Theme.green
-    value: NetInfo.netState === "wifi" ? (NetInfo.ssid !== "" ? NetInfo.ssid : "Wi-Fi")
-         : NetInfo.netState === "eth"  ? "Wired"
-         :                               "Offline"
-    fill: NetInfo.netState === "wifi" && NetInfo.signalPct > 0 ? NetInfo.signalPct / 100 : -1
+    value: netState === "wifi" ? (NetInfo.ssid !== "" ? NetInfo.ssid : "wi-fi")
+         : netState === "eth" ? "wired" : "offline"
+    cells: 0
+    tone: netState === "disconnected" ? "alarm" : NetInfo.captivePortal ? "attention" : "normal"
+    status: netState === "disconnected" ? "no route" : NetInfo.captivePortal ? "sign in"
+          : netState === "wifi" ? "wi-fi" : "ethernet"
+    fill: netState === "wifi" && NetInfo.signalPct > 0 ? NetInfo.signalPct / 100 : -1
     active: popup.isOpen
     onClicked: PopupManager.toggle(popup)
     NetworkPopup { id: popup; anchorItem: root }

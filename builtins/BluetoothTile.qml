@@ -1,7 +1,8 @@
 import QtQuick
 import CatppuccinBar
 
-// Bluetooth status tile; click for the device list. Hidden with no adapter.
+// Bluetooth as a board row; click for the device list. Without an adapter the
+// row stays, printed grey.
 StatTile {
     id: root
 
@@ -11,19 +12,20 @@ StatTile {
     property bool expanded: false
     property string pluginId: ""
 
-    visible: BluetoothService.available
     icon: !BluetoothService.enabled ? Theme.icons.bluetoothOff
-        : BluetoothService.connectedDevice ? Theme.icons.bluetoothOn
-        :                                     Theme.icons.bluetooth
+        : BluetoothService.connectedDevice ? Theme.icons.bluetoothOn : Theme.icons.bluetooth
     label: "Bluetooth"
-    accent: !BluetoothService.enabled ? Theme.overlay0
-        : BluetoothService.connectedDevice ? Theme.blue : Theme.subtext0
-    value: !BluetoothService.enabled ? "Off"
+    value: !BluetoothService.available ? "—" : !BluetoothService.enabled ? "off"
          : BluetoothService.connectedDevice
              ? (BluetoothService.connectedCount > 1 ? BluetoothService.connectedCount + " devices"
-                : BluetoothService.connectedDevice.deviceName || BluetoothService.connectedDevice.name || "Connected")
-         : "On"
+                : BluetoothService.connectedDevice.deviceName || BluetoothService.connectedDevice.name || "connected")
+         : "on"
+    cells: 0
+    tone: BluetoothService.available && BluetoothService.enabled ? "normal" : "off"
+    status: !BluetoothService.available ? "no adapter" : !BluetoothService.enabled ? "radio off"
+          : BluetoothService.connectedDevice ? "connected" : "no device"
     active: popup.isOpen
+    interactive: BluetoothService.available
     onClicked: PopupManager.toggle(popup)
     BluetoothPopup { id: popup; anchorItem: root }
 }

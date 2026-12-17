@@ -9,8 +9,15 @@ singleton BluetoothService 1.0 BluetoothService.qml
 singleton Config 1.0 Config.qml
 BatteryPopup 1.0 BatteryPopup.qml
 BluetoothPopup 1.0 BluetoothPopup.qml
+BoardButton 1.0 BoardButton.qml
+BoardSlider 1.0 BoardSlider.qml
+BoardSwitch 1.0 BoardSwitch.qml
+Caption 1.0 Caption.qml
 CpuPopup 1.0 CpuPopup.qml
 DetailPopup 1.0 DetailPopup.qml
+Flap 1.0 Flap.qml
+FlapText 1.0 FlapText.qml
+Lamp 1.0 Lamp.qml
 MemPopup 1.0 MemPopup.qml
 Meter 1.0 Meter.qml
 NetworkPopup 1.0 NetworkPopup.qml

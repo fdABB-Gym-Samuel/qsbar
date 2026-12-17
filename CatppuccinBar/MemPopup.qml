@@ -18,6 +18,6 @@ DetailPopup {
             visible: SysInfo.swapTotal > 0
             value: SysInfo.swapUsed.toFixed(1) + " / " + SysInfo.swapTotal.toFixed(1) + " GiB"
         }
-        Meter { width: parent.width; visible: SysInfo.swapTotal > 0; value: SysInfo.swapTotal > 0 ? SysInfo.swapUsed / SysInfo.swapTotal : 0; fill: Theme.mauve }
+        Meter { width: parent.width; visible: SysInfo.swapTotal > 0; value: SysInfo.swapTotal > 0 ? SysInfo.swapUsed / SysInfo.swapTotal : 0; fill: Theme.letter }
     }
 }

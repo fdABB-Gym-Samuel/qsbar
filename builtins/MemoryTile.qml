@@ -1,7 +1,7 @@
 import QtQuick
 import CatppuccinBar
 
-// Memory usage tile with a meter; click for details.
+// Memory use as a board row with a segmented meter; click for details.
 StatTile {
     id: root
 
@@ -13,8 +13,9 @@ StatTile {
 
     icon: Theme.icons.ram
     label: "Memory"
-    accent: Theme.loadColor(SysInfo.mem)
     value: Math.round(SysInfo.mem) + "%"
+    tone: Theme.loadTone(SysInfo.mem)
+    status: tone === "alarm" ? "max" : tone === "attention" ? "high" : "normal"
     fill: SysInfo.mem / 100
     active: popup.isOpen
     onClicked: PopupManager.toggle(popup)

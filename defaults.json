@@ -14,75 +14,67 @@
     ]
   },
   "dashboard": {
-    "width": 380,
-    "height": 380,
+    "width": 600,
+    "height": 476,
     "columns": 12,
     "rows": 10,
-    "gap": 10,
+    "gap": 0,
     "tiles": [
       {
         "id": "clock",
         "col": 0,
         "row": 0,
-        "w": 8,
-        "h": 4,
-        "ifHidden": {
-          "tile": "bluetooth",
-          "w": 12
-        }
-      },
-      {
-        "id": "bluetooth",
-        "col": 8,
-        "row": 0,
-        "w": 4,
-        "h": 4
+        "w": 12,
+        "h": 3
       },
       {
         "id": "cpu",
         "col": 0,
-        "row": 4,
-        "w": 4,
-        "h": 3
+        "row": 3,
+        "w": 12,
+        "h": 1
       },
       {
         "id": "memory",
-        "col": 4,
+        "col": 0,
         "row": 4,
-        "w": 4,
-        "h": 3
+        "w": 12,
+        "h": 1
       },
       {
         "id": "network",
-        "col": 8,
-        "row": 4,
-        "w": 4,
-        "h": 3
+        "col": 0,
+        "row": 5,
+        "w": 12,
+        "h": 1
+      },
+      {
+        "id": "bluetooth",
+        "col": 0,
+        "row": 6,
+        "w": 12,
+        "h": 1
       },
       {
         "id": "volume",
         "col": 0,
         "row": 7,
-        "w": 4,
-        "h": 3
+        "w": 12,
+        "h": 1
       },
       {
         "id": "mic",
-        "col": 4,
-        "row": 7,
-        "w": 4,
-        "h": 3,
-        "ifHidden": {
-          "tile": "battery",
-          "w": 8
-        }
+        "col": 0,
+        "row": 8,
+        "w": 12,
+        "h": 1
       },
       {
         "id": "battery",
-        "col": 8,
-        "row": 7,
-        "w": 4,
-        "h": 3
+        "col": 0,
+        "row": 9,
+        "w": 12,
+        "h": 1
       }
     ]
   },
@@ -114,6 +106,6 @@
       "blue": "#89b4fa",
       "lavender": "#b4befe"
     },
-    "font": "JetBrainsMono Nerd Font"
+    "font": "Barlow Condensed"
   }
 }

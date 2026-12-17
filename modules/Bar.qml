@@ -126,6 +126,18 @@ Scope {
                 }
             }
 
+            // ----- Dashboard-mode board frame (fades in as the square takes over) -----
+            Rectangle {
+                anchors.fill: parent
+                radius: Theme.tileRadius
+                color: Qt.rgba(Theme.board.r, Theme.board.g, Theme.board.b, Theme.tileOpacity)
+                border.width: 1
+                border.color: Theme.rule
+                opacity: bar.expanded ? 1 : 0
+                visible: opacity > 0
+                Behavior on opacity { NumberAnimation { duration: Theme.morph } }
+            }
+
             // ----- Expanded dashboard -----
             // Fixed at the configured size and centered; clipped by the card while
             // the card is smaller than the dashboard.

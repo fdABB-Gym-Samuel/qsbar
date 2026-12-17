@@ -1,7 +1,7 @@
 import QtQuick
 import CatppuccinBar
 
-// CPU usage pill; click for details. Reads the shared SysInfo service.
+// Cpu use in flap cells; click for details. Reads the shared SysInfo service.
 Pill {
     id: root
 
@@ -11,10 +11,10 @@ Pill {
     property bool expanded: false
     property string pluginId: ""
 
-    icon: Theme.icons.cpu
-    iconSize: Theme.iconSizeChip
-    accent: Theme.loadColor(SysInfo.cpu)
-    label: Math.round(SysInfo.cpu) + "%"
+    caption: "CPU"
+    label: String(Math.round(SysInfo.cpu))
+    cells: 2
+    tone: Theme.loadTone(SysInfo.cpu)
     active: popup.isOpen
     onClicked: PopupManager.toggle(popup)
 

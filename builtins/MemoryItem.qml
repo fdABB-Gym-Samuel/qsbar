@@ -1,7 +1,7 @@
 import QtQuick
 import CatppuccinBar
 
-// Memory usage pill; click for details. Reads the shared SysInfo service.
+// Memory use in flap cells; click for details. Reads the shared SysInfo service.
 Pill {
     id: root
 
@@ -11,10 +11,10 @@ Pill {
     property bool expanded: false
     property string pluginId: ""
 
-    icon: Theme.icons.ram
-    iconSize: Theme.iconSizeChip
-    accent: Theme.loadColor(SysInfo.mem)
-    label: Math.round(SysInfo.mem) + "%"
+    caption: "MEM"
+    label: String(Math.round(SysInfo.mem))
+    cells: 2
+    tone: Theme.loadTone(SysInfo.mem)
     active: popup.isOpen
     onClicked: PopupManager.toggle(popup)
 

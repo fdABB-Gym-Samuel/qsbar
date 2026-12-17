@@ -8,8 +8,8 @@ DetailPopup {
     readonly property var bat: UPower.displayDevice
     readonly property int pct: bat ? Math.round(bat.percentage * 100) : 0
     readonly property bool charging: bat && bat.state === UPowerDeviceState.Charging
-    readonly property color levelColor: charging ? Theme.green
-        : pct <= 15 ? Theme.red : pct <= 30 ? Theme.peach : Theme.green
+    readonly property color levelColor: charging ? Theme.letter
+        : pct <= 15 ? Theme.alarm : pct <= 30 ? Theme.attention : Theme.letter
 
     function fmtTime(sec) {
         if (!sec || sec <= 0) return "—";
@@ -37,7 +37,7 @@ DetailPopup {
         PopupRow {
             label: "State"
             value: popup.bat ? UPowerDeviceState.toString(popup.bat.state) : "—"
-            valueColor: popup.charging ? Theme.green : Theme.text
+            valueColor: popup.charging ? Theme.letter : Theme.letter
         }
         PopupRow {
             label: popup.charging ? "Time to full" : "Time to empty"
@@ -52,7 +52,7 @@ DetailPopup {
             label: "Health"
             visible: popup.bat && popup.bat.healthSupported
             value: popup.bat ? Math.round(popup.bat.healthPercentage * 100) + "%" : "—"
-            valueColor: popup.bat && popup.bat.healthPercentage < 0.8 ? Theme.peach : Theme.green
+            valueColor: popup.bat && popup.bat.healthPercentage < 0.8 ? Theme.attention : Theme.letter
         }
     }
 }
