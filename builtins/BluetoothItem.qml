@@ -19,6 +19,7 @@ Pill {
         ? (BluetoothService.connectedCount > 1 ? BluetoothService.connectedCount + " dev"
            : BluetoothService.connectedDevice.deviceName || BluetoothService.connectedDevice.name || "on")
         : ""
+    maxCells: 6                            // device names are long; the popup has them whole
     tone: BluetoothService.enabled ? "normal" : "off"
     active: popup.isOpen
     onClicked: PopupManager.toggle(popup)

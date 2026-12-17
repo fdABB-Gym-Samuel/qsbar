@@ -73,7 +73,7 @@ Singleton {
     readonly property int   barRadius:   4
     readonly property int   pillHeight:  38
     readonly property int   pillRadius:  3
-    readonly property int   gap:         6      // spacing between widgets
+    readonly property int   gap:         4      // spacing between widgets
     readonly property real  barOpacity:  0.97
 
     // --- Flap cells: [width, height, letter size] per scale ---

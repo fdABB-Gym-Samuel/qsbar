@@ -15,6 +15,7 @@ Item {
     property color labelColor: Theme.letter  // kept for older plugins; the tone decides
     property int iconSize: Theme.iconSize
     property int cells: 0                  // pad the flaps to this many cells
+    property int maxCells: 10              // cut longer readings (names) to this many
     property bool active: false            // while its popup is open
     property bool interactive: true
 
@@ -26,7 +27,7 @@ Item {
     readonly property bool hovered: interactive && mouse.containsMouse
 
     implicitHeight: Theme.pillHeight
-    implicitWidth: row.implicitWidth + 12
+    implicitWidth: row.implicitWidth + 8
 
     Rectangle {
         anchors.fill: parent
@@ -39,7 +40,7 @@ Item {
     Row {
         id: row
         anchors.centerIn: parent
-        spacing: 6
+        spacing: 5
 
         Text {
             visible: pill.icon !== ""
@@ -63,7 +64,7 @@ Item {
             ink: pill.ink
             cells: pill.cells
             alignRight: true
-            maxCells: 10
+            maxCells: pill.maxCells
         }
     }
 
