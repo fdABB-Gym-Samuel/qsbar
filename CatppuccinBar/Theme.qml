@@ -144,6 +144,7 @@ Singleton {
         account:    String.fromCodePoint(0xf0004),  // account (username field)
         web:        String.fromCodePoint(0xf059f),  // web (captive-portal sign-in)
         check:      String.fromCodePoint(0xf012c),  // check
+        chevron:    String.fromCodePoint(0xf0142),  // chevron-right (opens details)
         refresh:    String.fromCodePoint(0xf0450),  // refresh
         close:      String.fromCodePoint(0xf0156),  // close
         loading:    String.fromCodePoint(0xf0772),  // loading (spinner)

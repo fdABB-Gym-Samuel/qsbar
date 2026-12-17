@@ -1,8 +1,9 @@
 import QtQuick
 import CatppuccinBar
 
-// Quick settings: Wi-Fi, Bluetooth, microphone and speakers as toggles (Wi-Fi
-// opens the network popup, the others switch), then the volume slider.
+// Quick settings: Wi-Fi, Bluetooth, microphone and speakers as split toggles
+// (click switches; the › corner or a right-click opens the full popup with
+// devices; Wi-Fi always opens its popup), then the volume slider.
 // A muted mic lights amber; anything switched off prints grey.
 Tile {
     id: root
@@ -15,21 +16,26 @@ Tile {
 
     clip: true
 
-    // One toggle: icon over a printed state, the frame lit by hover or an open popup.
+    // One split toggle: the body switches (or opens the popup when there is
+    // nothing to switch); the › corner, or a right-click, opens the details.
     component Toggle: Rectangle {
         id: tog
         property string icon: ""
         property string text: ""
         property string tone: "normal"
-        property bool active: false
+        property var popup: null
+        property bool switchable: true
         signal clicked()
         readonly property color ink: Theme.toneColor(tone)
+        readonly property bool open: popup !== null && popup.isOpen
+
+        function details() { if (popup) PopupManager.toggle(popup); }
 
         height: 76
         radius: Theme.cellRadius
-        color: ma.containsMouse && enabled ? Theme.rule : "transparent"
+        color: body.containsMouse && enabled ? Theme.rule : "transparent"
         border.width: 1
-        border.color: active ? Theme.letter : Theme.rule
+        border.color: open ? Theme.letter : Theme.rule
         Behavior on color { ColorAnimation { duration: Theme.anim } }
 
         Text {
@@ -50,11 +56,40 @@ Tile {
             font.pixelSize: 13
         }
         MouseArea {
-            id: ma
+            id: body
             anchors.fill: parent
             hoverEnabled: true
+            acceptedButtons: Qt.LeftButton | Qt.RightButton
             cursorShape: Qt.PointingHandCursor
-            onClicked: tog.clicked()
+            onClicked: (m) => {
+                if (m.button === Qt.RightButton || !tog.switchable || !tog.enabled) tog.details();
+                else tog.clicked();
+            }
+        }
+        // The details corner: always reachable, even when the switch is not.
+        Rectangle {
+            visible: tog.popup !== null
+            anchors.right: parent.right
+            anchors.top: parent.top
+            anchors.margins: 4
+            width: 28
+            height: 28
+            radius: Theme.cellRadius
+            color: more.containsMouse || tog.open ? Theme.rule : "transparent"
+            Text {
+                anchors.centerIn: parent
+                text: Theme.icons.chevron
+                color: more.containsMouse || tog.open ? Theme.letter : Theme.caption
+                font.family: Theme.iconFont
+                font.pixelSize: 18
+            }
+            MouseArea {
+                id: more
+                anchors.fill: parent
+                hoverEnabled: true
+                cursorShape: Qt.PointingHandCursor
+                onClicked: tog.details()
+            }
         }
     }
 
@@ -79,35 +114,44 @@ Tile {
             icon: NetInfo.netState === "wifi" ? Theme.icons.wifi : NetInfo.netState === "eth" ? Theme.icons.ethernet : Theme.icons.wifiOff
             text: NetInfo.netState === "wifi" ? (NetInfo.ssid || "wi-fi") : NetInfo.netState === "eth" ? "wired" : "offline"
             tone: NetInfo.netState === "disconnected" ? "alarm" : NetInfo.captivePortal ? "attention" : "normal"
-            active: netPopup.isOpen
-            onClicked: PopupManager.toggle(netPopup)
+            popup: netPopup
+            switchable: false
             NetworkPopup { id: netPopup; anchorItem: wifi }
         }
         Toggle {
+            id: bt
             width: toggles.each
-            enabled: BluetoothService.available
+            popup: btPopup
             icon: !BluetoothService.enabled ? Theme.icons.bluetoothOff
                 : BluetoothService.connectedDevice ? Theme.icons.bluetoothOn : Theme.icons.bluetooth
             text: !BluetoothService.available ? "none" : !BluetoothService.enabled ? "off"
                 : BluetoothService.connectedDevice ? (BluetoothService.connectedDevice.deviceName || "on") : "on"
             tone: BluetoothService.available && BluetoothService.enabled ? "normal" : "off"
+            switchable: BluetoothService.available
             onClicked: BluetoothService.setEnabled(!BluetoothService.enabled)
+            BluetoothPopup { id: btPopup; anchorItem: bt }
         }
         Toggle {
+            id: mic
             width: toggles.each
-            enabled: AudioService.hasMic
+            popup: micPopup
+            switchable: AudioService.hasMic
             icon: Theme.micIcon(AudioService.micMuted || !AudioService.hasMic)
             text: !AudioService.hasMic ? "none" : AudioService.micMuted ? "muted" : "live"
             tone: !AudioService.hasMic ? "off" : AudioService.micMuted ? "attention" : "normal"
             onClicked: AudioService.toggleMicMute()
+            VolumePopup { id: micPopup; anchorItem: mic; input: true }
         }
         Toggle {
+            id: spk
             width: toggles.each
-            enabled: AudioService.sink !== null
+            popup: spkPopup
+            switchable: AudioService.sink !== null
             icon: Theme.volumeIcon(AudioService.volume, AudioService.muted || AudioService.sink === null)
             text: AudioService.sink === null ? "none" : AudioService.muted ? "muted" : "speakers"
             tone: AudioService.sink === null || AudioService.muted ? "off" : "normal"
             onClicked: AudioService.toggleMute()
+            VolumePopup { id: spkPopup; anchorItem: spk }
         }
     }
 
