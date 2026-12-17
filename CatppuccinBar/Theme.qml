@@ -109,7 +109,7 @@ Singleton {
     // --- Popups ---
     readonly property int   popupRadius:  6
     readonly property int   popupPad:     16
-    readonly property real  popupOpacity: 0.99
+    readonly property real  popupOpacity: 1.0
 
     // --- Motion ---
     readonly property int   anim:      140  // ms for transitions
