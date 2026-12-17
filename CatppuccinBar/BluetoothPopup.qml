@@ -6,7 +6,7 @@ import QtQuick
 // connect/disconnect/pair. Reads/controls the shared BluetoothService.
 DetailPopup {
     id: popup
-    contentWidth: 300
+    contentWidth: 360
     title: "Bluetooth"
     headerIcon: BluetoothService.connectedDevice ? Theme.icons.bluetoothOn
               : BluetoothService.enabled ? Theme.icons.bluetooth
@@ -76,11 +76,8 @@ DetailPopup {
                 running: visible
                 anchors.verticalCenter: parent.verticalCenter
             }
-            Text {
+            Caption {
                 text: BluetoothService.discovering ? "Scanning…" : "No devices found"
-                color: Theme.subtext0
-                font.family: Theme.font
-                font.pixelSize: Theme.fontSizeSmall
                 anchors.verticalCenter: parent.verticalCenter
             }
         }
@@ -89,87 +86,42 @@ DetailPopup {
         ListView {
             id: list
             width: parent.width
-            height: Math.min(contentHeight, 216)
+            height: Math.min(contentHeight, 264)
             visible: BluetoothService.enabled && BluetoothService.sortedDevices.length > 0
             clip: true
-            spacing: 1
+            spacing: 0
             model: BluetoothService.sortedDevices
             boundsBehavior: Flickable.StopAtBounds
 
-            delegate: Rectangle {
+            delegate: ListRow {
                 required property var modelData
+                required property int index
                 readonly property bool busy: modelData.state === BluetoothDeviceState.Connecting
                                           || modelData.state === BluetoothDeviceState.Disconnecting
                                           || modelData.pairing
                 width: ListView.view.width
-                height: 34
-                radius: Theme.cellRadius
-                color: rowMa.containsMouse ? Theme.rule : "transparent"
+                first: index === 0
+                current: modelData.connected
+                icon: Theme.bluetoothDeviceIcon(modelData.icon)
+                iconColor: modelData.connected ? Theme.letter
+                         : (modelData.paired || modelData.bonded) ? Theme.subtext0 : Theme.offInk
+                text: modelData.deviceName || modelData.name || modelData.address
+                onClicked: BluetoothService.activate(modelData)
 
-                Text {
-                    id: devIcon
-                    anchors.left: parent.left
-                    anchors.leftMargin: 8
+                Caption {
+                    visible: modelData.batteryAvailable && !parent.parent.busy
                     anchors.verticalCenter: parent.verticalCenter
-                    text: Theme.lettertoothDeviceIcon(modelData.icon)
-                    color: modelData.connected ? Theme.letter
-                         : (modelData.paired || modelData.bonded) ? Theme.letter : Theme.overlay0
-                    font.family: Theme.iconFont
-                    font.pixelSize: Theme.iconSize - 3
+                    text: {
+                        const b = modelData.battery;
+                        return (b <= 1 ? Math.round(b * 100) : Math.round(b)) + "%";
+                    }
                 }
-                Text {
-                    anchors.left: devIcon.right
-                    anchors.leftMargin: 9
-                    anchors.right: badges.left
-                    anchors.rightMargin: 6
-                    anchors.verticalCenter: parent.verticalCenter
-                    text: modelData.deviceName || modelData.name || modelData.address
+                Spinner {
+                    visible: parent.parent.busy
+                    running: visible
+                    size: 15
                     color: Theme.letter
-                    font.family: Theme.font
-                    font.pixelSize: Theme.fontSizeSmall
-                    font.weight: modelData.connected ? Font.DemiBold : Font.Normal
-                    elide: Text.ElideRight
-                }
-                Row {
-                    id: badges
-                    anchors.right: parent.right
-                    anchors.rightMargin: 9
                     anchors.verticalCenter: parent.verticalCenter
-                    spacing: 6
-                    // Battery level, when the device reports it.
-                    Text {
-                        visible: modelData.batteryAvailable && !busy
-                        text: {
-                            const b = modelData.battery;
-                            return (b <= 1 ? Math.round(b * 100) : Math.round(b)) + "%";
-                        }
-                        color: Theme.subtext0
-                        font.family: Theme.font
-                        font.pixelSize: Theme.fontSizeSmall
-                        anchors.verticalCenter: parent.verticalCenter
-                    }
-                    Spinner {
-                        visible: busy
-                        running: busy
-                        size: 14
-                        color: Theme.letter
-                        anchors.verticalCenter: parent.verticalCenter
-                    }
-                    Text {
-                        visible: modelData.connected && !busy
-                        text: Theme.icons.check
-                        color: Theme.letter
-                        font.family: Theme.iconFont
-                        font.pixelSize: Theme.iconSize - 2
-                        anchors.verticalCenter: parent.verticalCenter
-                    }
-                }
-                MouseArea {
-                    id: rowMa
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: BluetoothService.activate(modelData)
                 }
             }
         }

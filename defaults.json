@@ -22,7 +22,7 @@
     "margin": 16,
     "position": {
       "horizontal": "left",
-      "vertical": "top"
+      "vertical": "center"
     },
     "tiles": [
       {

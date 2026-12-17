@@ -4,7 +4,7 @@ import Quickshell.Io
 // Network detail popup + Wi-Fi management. Reads the shared NetInfo service.
 DetailPopup {
     id: popup
-    contentWidth: 290
+    contentWidth: 360
     title: "Network"
     headerIcon: NetInfo.netState === "wifi" ? Theme.icons.wifi
               : NetInfo.netState === "eth"  ? Theme.icons.ethernet

@@ -13,6 +13,7 @@ Item {
     implicitHeight: 26
 
     readonly property color ink: Theme.toneColor(tone)
+    WheelSteps { id: steps }
 
     // Scale: a baseline with a tick every 10% (taller at 0, 50, 100).
     Rectangle { y: parent.height - 6; width: parent.width; height: 1; color: Theme.caption }
@@ -54,6 +55,6 @@ Item {
         function apply(mx) { slider.moved(Math.max(0, Math.min(1, (mx - 6) / slider.width))); }
         onPressed: (e) => apply(e.x)
         onPositionChanged: (e) => { if (pressed) apply(e.x); }
-        onWheel: (w) => slider.moved(Math.max(0, Math.min(1, slider.value + (w.angleDelta.y > 0 ? 0.05 : -0.05))))
+        onWheel: (w) => { const n = steps.take(w); if (n) slider.moved(Math.max(0, Math.min(1, slider.value + 0.05 * n))); }
     }
 }

@@ -1,6 +1,6 @@
 import QtQuick
 
-// A printed label on the left, the value on the right: one line in a popup.
+// A printed label on the left, the value on the right: one ruled line in a popup.
 Item {
     id: r
     property string label: ""
@@ -8,7 +8,9 @@ Item {
     property color valueColor: Theme.letter
 
     width: parent ? parent.width : 220
-    implicitHeight: 22
+    implicitHeight: 36
+
+    Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 1; color: Theme.rule }
 
     Caption {
         anchors.left: parent.left
@@ -24,7 +26,7 @@ Item {
         font.family: Theme.font
         font.weight: Font.Medium
         font.pixelSize: Theme.fontSize
-        font.letterSpacing: 0.6
+        font.letterSpacing: 1
         elide: Text.ElideLeft
         horizontalAlignment: Text.AlignRight
         width: Math.min(implicitWidth, r.width * 0.65)

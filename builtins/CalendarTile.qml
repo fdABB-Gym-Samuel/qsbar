@@ -16,6 +16,7 @@ Tile {
     SystemClock { id: clock; precision: SystemClock.Hours }
 
     property int offset: 0            // months away from today's
+    WheelSteps { id: steps; cooldown: 280 }   // one month per notch or flick
     onExpandedChanged: offset = 0     // a fresh look starts at this month
 
     readonly property date shownMonth: new Date(clock.date.getFullYear(), clock.date.getMonth() + offset, 1)
@@ -87,6 +88,6 @@ Tile {
         anchors.fill: parent
         acceptedButtons: Qt.LeftButton
         onClicked: root.offset = 0
-        onWheel: (w) => root.offset += w.angleDelta.y > 0 ? -1 : 1
+        onWheel: (w) => { const n = steps.take(w); if (n) root.offset -= n; }
     }
 }

@@ -19,6 +19,7 @@ StatTile {
     fill: AudioService.micMuted || !AudioService.hasMic ? -1 : AudioService.micVolume
     active: popup.isOpen
     onClicked: PopupManager.toggle(popup)
-    onWheel: (w) => AudioService.setMicVolume(AudioService.micVolume + (w.angleDelta.y > 0 ? 0.05 : -0.05))
+    onWheel: (w) => { const n = steps.take(w); if (n) AudioService.setMicVolume(AudioService.micVolume + 0.05 * n); }
+    WheelSteps { id: steps }
     VolumePopup { id: popup; anchorItem: root; input: true }
 }

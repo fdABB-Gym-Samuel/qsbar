@@ -18,20 +18,16 @@ DetailPopup {
         return (h > 0 ? h + "h " : "") + m + "m";
     }
 
-    contentWidth: 280
+    contentWidth: 360
     title: "Battery"
     headerIcon: Theme.batteryIcon(pct, charging)
     headerColor: levelColor
 
     Column {
         width: parent.width
-        spacing: 6
+        spacing: 10
 
-        PopupRow {
-            label: "Charge"
-            value: popup.pct + "%"
-            valueColor: popup.levelColor
-        }
+        FlapText { text: popup.pct + "%"; cells: 4; alignRight: true; dims: Theme.flapPopup; ink: popup.levelColor }
         Meter { width: parent.width; value: popup.pct / 100; fill: popup.levelColor }
 
         PopupRow {

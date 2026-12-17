@@ -18,7 +18,7 @@ system/home-manager flake.
 | Right   | CPU %, RAM %, network, Bluetooth, volume, battery |
 
 On an empty workspace the bar folds into **the dashboard**: framed panels docked
-down the left edge by default, holding a big flap clock, quick settings (Wi-Fi,
+at the left edge, vertically centred, by default, holding a big flap clock, quick settings (Wi-Fi,
 Bluetooth, mic and speaker toggles plus the volume slider), system rows (lamp, name,
 reading, meter) and a calendar. Where it sits, its size and which tiles share a
 panel are all configurable. Every bar cell, row and toggle is clickable and opens its own **detail popup**
@@ -100,7 +100,7 @@ programs.catppuccinBar = {
     width = 440; height = 740;   # pixels
     columns = 12; rows = 18;     # cell size follows from these
     gap = 14;
-    position = { horizontal = "left"; vertical = "top"; };   # left|center|right, top|center|bottom
+    position = { horizontal = "left"; vertical = "center"; };   # left|center|right, top|center|bottom
     margin = 16;                 # from the screen edges it is pinned to
     tiles = [
       { id = "clock";    col = 0; row = 0;  w = 12; h = 4; }
@@ -274,7 +274,7 @@ Everything you can configure, in one place. With home-manager it's all under
 | `dashboard.rows` | int | `18` | Grid rows. Cell size follows from width/height and columns/rows. |
 | `dashboard.gap` | int (px) | `14` | Space between panels (tiles sharing a panel touch). |
 | `dashboard.position.horizontal` | `"left"`, `"center"`, `"right"` | `"left"` | Where the dashboard sits across the screen. |
-| `dashboard.position.vertical` | `"top"`, `"center"`, `"bottom"` | `"top"` | Where it sits down the screen. |
+| `dashboard.position.vertical` | `"top"`, `"center"`, `"bottom"` | `"center"` | Where it sits down the screen. |
 | `dashboard.margin` | int (px) | `16` | Distance from the screen edges it is pinned to. |
 | `dashboard.tiles` | list of tiles | today's layout (see `defaults.json`) | The tiles and where they sit; replaces the default list entirely. |
 | `plugins` | list of `{ package; settings; }` | `[ ]` | Plugins, each with its own settings (passed to the plugin as JSON). |

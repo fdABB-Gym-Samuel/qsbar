@@ -2,16 +2,17 @@ import QtQuick
 
 // Memory detail popup. Reads the shared SysInfo service.
 DetailPopup {
-    contentWidth: 290
+    contentWidth: 360
     title: "Memory"
     headerIcon: Theme.icons.ram
     headerColor: Theme.loadColor(SysInfo.mem)
 
     Column {
         width: parent.width
-        spacing: 6
+        spacing: 10
+        FlapText { text: Math.round(SysInfo.mem) + "%"; cells: 4; alignRight: true; dims: Theme.flapPopup; ink: Theme.loadColor(SysInfo.mem) }
+        Meter { width: parent.width; value: SysInfo.mem / 100; tone: Theme.loadTone(SysInfo.mem) }
         PopupRow { label: "RAM used"; value: SysInfo.memUsed.toFixed(1) + " / " + SysInfo.memTotal.toFixed(1) + " GiB"; valueColor: Theme.loadColor(SysInfo.mem) }
-        Meter { width: parent.width; value: SysInfo.mem / 100; fill: Theme.loadColor(SysInfo.mem) }
         PopupRow { label: "RAM free"; value: (SysInfo.memTotal - SysInfo.memUsed).toFixed(1) + " GiB" }
         PopupRow {
             label: "Swap"

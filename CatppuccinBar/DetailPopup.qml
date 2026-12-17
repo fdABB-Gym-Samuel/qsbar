@@ -8,7 +8,7 @@ PopupWindow {
     id: popup
 
     property Item anchorItem
-    property int contentWidth: 300
+    property int contentWidth: 360
     property string title: ""
     property string headerIcon: ""
     property color headerColor: Theme.letter
@@ -60,28 +60,26 @@ PopupWindow {
             x: Theme.popupPad
             y: Theme.popupPad
             width: parent.width - Theme.popupPad * 2
-            spacing: 12
+            spacing: 14
 
-            Row {
+            // Header, as on a dashboard panel: the printed title, the icon on the right.
+            Item {
                 width: parent.width
-                spacing: 8
+                height: 24
+                Caption {
+                    anchors.left: parent.left
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: popup.title
+                }
                 Text {
+                    anchors.right: parent.right
+                    anchors.verticalCenter: parent.verticalCenter
                     text: popup.headerIcon
                     color: popup.headerTone === "normal" ? Theme.subtext0 : Theme.toneColor(popup.headerTone)
                     font.family: Theme.iconFont
                     font.pixelSize: Theme.iconSizeLarge
-                    anchors.verticalCenter: parent.verticalCenter
-                }
-                Caption {
-                    text: popup.title
-                    color: Theme.letter
-                    font.pixelSize: Theme.fontSizeSmall
-                    font.letterSpacing: 2
-                    anchors.verticalCenter: parent.verticalCenter
                 }
             }
-
-            Rectangle { width: parent.width; height: 1; color: Theme.rule }
         }
     }
 }

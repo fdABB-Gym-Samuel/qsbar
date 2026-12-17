@@ -17,7 +17,8 @@ Pill {
     tone: AudioService.muted ? "off" : "normal"
     active: popup.isOpen
     onClicked: PopupManager.toggle(popup)
-    onWheel: (w) => AudioService.setVolume(AudioService.volume + (w.angleDelta.y > 0 ? 0.05 : -0.05))
+    onWheel: (w) => { const n = steps.take(w); if (n) AudioService.setVolume(AudioService.volume + 0.05 * n); }
+    WheelSteps { id: steps }
 
     VolumePopup { id: popup; anchorItem: root }
 }

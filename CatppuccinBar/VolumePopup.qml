@@ -5,7 +5,7 @@ import QtQuick
 // Reads/controls the shared AudioService.
 DetailPopup {
     id: popup
-    contentWidth: 300
+    contentWidth: 360
 
     property bool input: false
 
@@ -82,62 +82,21 @@ DetailPopup {
 
         Column {
             width: parent.width
-            spacing: 1
+            spacing: 0
             visible: popup.devices.length > 1
 
             Repeater {
                 model: popup.devices
 
-                delegate: Rectangle {
+                delegate: ListRow {
                     required property var modelData
-                    readonly property bool current:
-                        popup.current && modelData && popup.current.id === modelData.id
+                    required property int index
                     width: parent.width
-                    height: 32
-                    radius: Theme.cellRadius
-                    color: sinkMa.containsMouse ? Theme.rule : "transparent"
-
-                    Text {
-                        id: sinkIcon
-                        anchors.left: parent.left
-                        anchors.leftMargin: 8
-                        anchors.verticalCenter: parent.verticalCenter
-                        text: popup.nodeIcon(modelData)
-                        color: current ? Theme.letter : Theme.caption
-                        font.family: Theme.iconFont
-                        font.pixelSize: Theme.iconSize - 4
-                    }
-                    Text {
-                        anchors.left: sinkIcon.right
-                        anchors.leftMargin: 9
-                        anchors.right: sinkCheck.left
-                        anchors.rightMargin: 6
-                        anchors.verticalCenter: parent.verticalCenter
-                        text: AudioService.nodeName(modelData)
-                        color: current ? Theme.letter : Theme.subtext0
-                        font.family: Theme.font
-                        font.pixelSize: Theme.fontSize
-                        font.weight: current ? Font.DemiBold : Font.Normal
-                        elide: Text.ElideRight
-                    }
-                    Text {
-                        id: sinkCheck
-                        anchors.right: parent.right
-                        anchors.rightMargin: 9
-                        anchors.verticalCenter: parent.verticalCenter
-                        visible: current
-                        text: Theme.icons.check
-                        color: Theme.letter
-                        font.family: Theme.iconFont
-                        font.pixelSize: Theme.iconSize - 2
-                    }
-                    MouseArea {
-                        id: sinkMa
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: popup.select(modelData)
-                    }
+                    first: index === 0
+                    current: popup.current && modelData && popup.current.id === modelData.id
+                    icon: popup.nodeIcon(modelData)
+                    text: AudioService.nodeName(modelData)
+                    onClicked: popup.select(modelData)
                 }
             }
         }

@@ -247,11 +247,8 @@ exec nmcli connection up "$ssid"
             running: listProc.running
             anchors.verticalCenter: parent.verticalCenter
         }
-        Text {
+        Caption {
             text: listProc.running ? "Loading networks…" : "No networks found"
-            color: Theme.subtext0
-            font.family: Theme.font
-            font.pixelSize: Theme.fontSizeSmall
             anchors.verticalCenter: parent.verticalCenter
         }
     }
@@ -260,78 +257,35 @@ exec nmcli connection up "$ssid"
     ListView {
         id: list
         width: parent.width
-        height: Math.min(contentHeight, 216)
+        height: Math.min(contentHeight, 264)
         visible: wifi.wifiEnabled && wifi.nmAvailable && wifi.networks.length > 0
         clip: true
-        spacing: 1
+        spacing: 0
         model: wifi.networks
         boundsBehavior: Flickable.StopAtBounds
 
-        delegate: Rectangle {
+        delegate: ListRow {
             required property var modelData
+            required property int index
             width: ListView.view.width
-            height: 34
-            radius: Theme.cellRadius
-            color: rowMa.containsMouse ? Theme.rule : "transparent"
-
+            first: index === 0
+            current: modelData.active
+            icon: Theme.wifiStrengthIcon(modelData.signal)
+            iconColor: modelData.active || modelData.signal > 55 ? Theme.letter
+                     : modelData.signal > 30 ? Theme.subtext0 : Theme.offInk
+            text: modelData.ssid
+            onClicked: {
+                if (modelData.active) wifi.disconnect(modelData.ssid);
+                else if (wifi._isEnterprise(modelData.security)) wifi.promptEnterprise(modelData);
+                else wifi.connect(modelData, "");
+            }
             Text {
-                id: sig
-                anchors.left: parent.left
-                anchors.leftMargin: 8
+                visible: modelData.security !== ""
                 anchors.verticalCenter: parent.verticalCenter
-                text: Theme.wifiStrengthIcon(modelData.signal)
-                color: modelData.active ? Theme.letter
-                     : modelData.signal > 55 ? Theme.letter
-                     : modelData.signal > 30 ? Theme.subtext0 : Theme.overlay0
+                text: Theme.icons.lock
+                color: Theme.caption
                 font.family: Theme.iconFont
-                font.pixelSize: Theme.iconSize
-            }
-            Text {
-                anchors.left: sig.right
-                anchors.leftMargin: 9
-                anchors.right: badges.left
-                anchors.rightMargin: 6
-                anchors.verticalCenter: parent.verticalCenter
-                text: modelData.ssid
-                color: Theme.letter
-                font.family: Theme.font
-                font.pixelSize: Theme.fontSizeSmall
-                font.weight: modelData.active ? Font.DemiBold : Font.Normal
-                elide: Text.ElideRight
-            }
-            Row {
-                id: badges
-                anchors.right: parent.right
-                anchors.rightMargin: 9
-                anchors.verticalCenter: parent.verticalCenter
-                spacing: 6
-                Text {
-                    visible: modelData.security !== ""
-                    text: Theme.icons.lock
-                    color: Theme.subtext0
-                    font.family: Theme.iconFont
-                    font.pixelSize: Theme.fontSizeSmall
-                    anchors.verticalCenter: parent.verticalCenter
-                }
-                Text {
-                    visible: modelData.active
-                    text: Theme.icons.check
-                    color: Theme.letter
-                    font.family: Theme.iconFont
-                    font.pixelSize: Theme.iconSize - 2
-                    anchors.verticalCenter: parent.verticalCenter
-                }
-            }
-            MouseArea {
-                id: rowMa
-                anchors.fill: parent
-                hoverEnabled: true
-                cursorShape: Qt.PointingHandCursor
-                onClicked: {
-                    if (modelData.active) wifi.disconnect(modelData.ssid);
-                    else if (wifi._isEnterprise(modelData.security)) wifi.promptEnterprise(modelData);
-                    else wifi.connect(modelData, "");
-                }
+                font.pixelSize: 16
             }
         }
     }

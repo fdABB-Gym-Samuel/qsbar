@@ -29,3 +29,5 @@ StatTile 1.0 StatTile.qml
 Tile 1.0 Tile.qml
 VolumePopup 1.0 VolumePopup.qml
 WifiMenu 1.0 WifiMenu.qml
+ListRow 1.0 ListRow.qml
+WheelSteps 1.0 WheelSteps.qml
