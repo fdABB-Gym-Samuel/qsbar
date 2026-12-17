@@ -139,6 +139,8 @@ packages.${system}.default = catppuccin-bar.lib.mkPlugin pkgs {
   tiles.default = "MyTile.qml";    # dashboard tiles, by name
   root = "MyRoot.qml";             # optional: created once per shell
   runtimeInputs = [ pkgs.jq ];     # optional: programs your QML runs
+  qtModules = [ pkgs.qt6.qtmultimedia ];  # optional: Qt modules your QML imports that
+                                   # Quickshell lacks (QML modules + Qt plugins go on the bar's paths)
 };
 ```
 

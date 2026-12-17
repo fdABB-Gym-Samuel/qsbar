@@ -20,9 +20,11 @@
       lib = barLib // {
         # Build a bar plugin from a directory holding a QML module (with qmldir).
         #   catppuccin-bar.lib.mkPlugin pkgs { pname; src; id; qmlModule;
-        #     barItems ? {}; tiles ? {}; root ? null; runtimeInputs ? []; }
+        #     barItems ? {}; tiles ? {}; root ? null; runtimeInputs ? []; qtModules ? []; }
+        # qtModules: Qt modules the plugin's QML imports that Quickshell isn't built with (e.g.
+        # pkgs.qt6.qtmultimedia); the bar adds their QML modules and Qt plugins to its paths.
         mkPlugin = pkgs: { pname, version ? "0.1.0", src, id, qmlModule
-                         , barItems ? { }, tiles ? { }, root ? null, runtimeInputs ? [ ] }:
+                         , barItems ? { }, tiles ? { }, root ? null, runtimeInputs ? [ ], qtModules ? [ ] }:
           pkgs.stdenvNoCC.mkDerivation {
             inherit pname version src;
             dontBuild = true;
@@ -32,7 +34,7 @@
               cp -r ./. $out/lib/qt-6/qml/${qmlModule}/
               runHook postInstall
             '';
-            passthru.catppuccinBarPlugin = { inherit id qmlModule barItems tiles root runtimeInputs; };
+            passthru.catppuccinBarPlugin = { inherit id qmlModule barItems tiles root runtimeInputs qtModules; };
           };
       };
 
@@ -157,9 +159,15 @@
             }).config;
 
             hello = self.packages.${system}.hello-plugin;
+            # a plugin needing a Qt module the bar's Quickshell doesn't have (e.g. QtMultimedia)
+            fakeQt = pkgs.runCommand "fake-qt-module" { } "mkdir -p $out/lib/qt-6/qml $out/lib/qt-6/plugins";
+            withQt = self.lib.mkPlugin pkgs {
+              pname = "qt-plugin"; src = ./examples/hello-plugin; id = "qtneeds"; qmlModule = "HelloBar";
+              qtModules = [ fakeQt ];
+            };
             good = evalHm {
               bar.right = [ "cpu" "hello" ];
-              plugins = [{ package = hello; settings.greeting = "Hej"; }];
+              plugins = [{ package = hello; settings.greeting = "Hej"; } { package = withQt; }];
               theme = { colors.base = "#000000"; font = "Iosevka"; };
             };
             badTheme = evalHm { theme.colors.base = "red"; };
@@ -182,6 +190,8 @@
             wrapper=${final}/bin/catppuccin-bar
             grep -q CATPPUCCIN_BAR_CONFIG $wrapper
             grep -q '${hello}/lib/qt-6/qml' $wrapper
+            grep -q 'QML_IMPORT_PATH.*${fakeQt}/lib/qt-6/qml' $wrapper
+            grep -q 'QT_PLUGIN_PATH.*${fakeQt}/lib/qt-6/plugins' $wrapper
             grep -q '/home/test/.config/catppuccin-bar/config.json' $wrapper
             config=${good.xdg.configFile."catppuccin-bar/config.json".source}
             grep -q '"base":"#000000"' $config
