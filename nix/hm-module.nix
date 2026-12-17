@@ -80,8 +80,8 @@ let
     postBuild = ''
       wrapProgram $out/bin/catppuccin-bar \
         --set CATPPUCCIN_BAR_CONFIG ${configPath} \
-        ${lib.concatMapStringsSep " " (p: "--prefix QML_IMPORT_PATH : ${p.package}/lib/qt-6/qml") cfg.plugins} \
-        ${lib.concatMapStringsSep " " (q: "--prefix QML_IMPORT_PATH : ${q}/lib/qt-6/qml --prefix QT_PLUGIN_PATH : ${q}/lib/qt-6/plugins")
+        ${lib.concatMapStringsSep " " (p: "--prefix QML_IMPORT_PATH : ${p.package}/lib/qt-6/qml --prefix QML2_IMPORT_PATH : ${p.package}/lib/qt-6/qml") cfg.plugins} \
+        ${lib.concatMapStringsSep " " (q: "--prefix QML_IMPORT_PATH : ${q}/lib/qt-6/qml --prefix QML2_IMPORT_PATH : ${q}/lib/qt-6/qml --prefix QT_PLUGIN_PATH : ${q}/lib/qt-6/plugins")
           qtModules} \
         --prefix PATH : ${lib.makeBinPath (lib.concatMap (m: m.runtimeInputs or [ ]) metas)}
     '';

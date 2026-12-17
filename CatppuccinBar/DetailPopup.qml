@@ -18,9 +18,15 @@ PopupWindow {
     readonly property bool isOpen: PopupManager.current === popup
     readonly property string headerTone: Theme.toneFromAccent(headerColor)
 
+    // Open toward the middle of the screen, edge-aligned with the cell, so a
+    // popup from a right-hand cell never runs past the bar's margin.
+    readonly property bool fromRight: {
+        if (!isOpen || !anchorItem || !anchorItem.Window.window) return false;
+        return anchorItem.mapToItem(null, anchorItem.width / 2, 0).x > anchorItem.Window.window.width / 2;
+    }
     anchor.item: anchorItem
-    anchor.edges: Edges.Bottom
-    anchor.gravity: Edges.Bottom
+    anchor.edges: Edges.Bottom | (fromRight ? Edges.Right : Edges.Left)
+    anchor.gravity: Edges.Bottom | (fromRight ? Edges.Left : Edges.Right)
     anchor.margins.top: 8
 
     implicitWidth: contentWidth

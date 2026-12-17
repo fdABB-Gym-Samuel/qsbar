@@ -10,6 +10,7 @@
 #   HOOK="<cmd>"    run a shell command while the bar is up (then wait 1.5s)
 #   IPC="<args>"    run `qs -p <repo> ipc call <args>` before the screenshot
 #   WAIT=<seconds>  settle time before the screenshot (default 3)
+#   RES=<WxH> SCALE=<n>  the headless output (default 1920x1080 at 1), e.g. a laptop panel
 #
 # Plugin smoke configs reference store paths: run `nix build .#hello-plugin`
 # first so they exist.
@@ -36,7 +37,7 @@ png="$outdir/$mode.png"
 rm -f "$log" "$png"
 
 cat > "$rt/sway.cfg" <<EOF
-output HEADLESS-1 resolution 1920x1080 bg #11111b solid_color
+output HEADLESS-1 resolution ${RES:-1920x1080} scale ${SCALE:-1} bg #11111b solid_color
 default_border none
 EOF
 
@@ -57,6 +58,7 @@ done
 export XDG_RUNTIME_DIR="$rt" WAYLAND_DISPLAY=$(basename "$sock") QT_QPA_PLATFORM=wayland QT_QUICK_BACKEND=software
 export CATPPUCCIN_BAR_FORCE="$mode" TZ=UTC
 export QML_IMPORT_PATH="$repo${QML_IMPORT_PATH:+:$QML_IMPORT_PATH}"
+export QML2_IMPORT_PATH="$repo${QML2_IMPORT_PATH:+:$QML2_IMPORT_PATH}"   # searched first by Qt
 unset HYPRLAND_INSTANCE_SIGNATURE
 
 # Pin CPU/memory: SysInfo runs `sh -c "cat /proc/..."`, so a `cat` first on

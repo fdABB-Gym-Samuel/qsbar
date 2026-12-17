@@ -67,10 +67,14 @@
             # for the bar itself and for plugins.
             mkdir -p $out/lib/qt-6/qml
             ln -s $out/share/catppuccin-bar/CatppuccinBar $out/lib/qt-6/qml/CatppuccinBar
-            # Quickshell honours QML_IMPORT_PATH (verified; QML2_IMPORT_PATH works too).
+            # Quickshell honours QML_IMPORT_PATH and QML2_IMPORT_PATH, and Qt searches
+            # QML2_IMPORT_PATH first: a session that sets it (NixOS/home-manager
+            # profiles do) would load an installed, older CatppuccinBar over this one.
+            # So both get this package's modules in front.
             makeWrapper ${pkgs.quickshell}/bin/qs $out/bin/catppuccin-bar \
               --add-flags "-p $out/share/catppuccin-bar" \
               --prefix QML_IMPORT_PATH : $out/lib/qt-6/qml \
+              --prefix QML2_IMPORT_PATH : $out/lib/qt-6/qml \
               --set-default FONTCONFIG_FILE ${fontsConf} \
               --prefix PATH : ${pkgs.lib.makeBinPath [
                 pkgs.coreutils
@@ -132,6 +136,7 @@
           shellHook = ''
             # `import CatppuccinBar` resolves to the working tree.
             export QML_IMPORT_PATH="$PWD''${QML_IMPORT_PATH:+:$QML_IMPORT_PATH}"
+            export QML2_IMPORT_PATH="$PWD''${QML2_IMPORT_PATH:+:$QML2_IMPORT_PATH}"
             echo "quickshell dev shell — run the bar live with:  qs -p ."
             echo "lint QML with:  qmllint -I ${pkgs.quickshell}/lib/qt-6/qml -I . shell.qml modules/*.qml CatppuccinBar/*.qml"
           '';
