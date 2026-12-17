@@ -76,3 +76,70 @@ export function tileRect(tile, grid, hiddenIds) {
         height: g.h * c.h + (g.h - 1) * grid.gap,
     };
 }
+
+// The geometry a tile has now: its ifHidden geometry while that tile is hidden.
+export function effectiveGeometry(tile, hiddenIds) {
+    const alt = tile.ifHidden;
+    if (!alt || (hiddenIds || []).indexOf(alt.tile) < 0) return tile;
+    return { col: alt.col ?? tile.col, row: alt.row ?? tile.row, w: alt.w ?? tile.w, h: alt.h ?? tile.h };
+}
+
+// Panels: every tile sits in a framed panel. Tiles naming the same `panel`
+// share one frame (the bounding box of their cells) and touch inside it; a
+// tile without one gets its own. `grid.gap` is the space between panels, and
+// the outer edge of the dashboard has none. Returns
+//   { tiles: [{ x, y, width, height, top, left }],  // by tile index; top/left:
+//                                                   // on the panel's top/left edge
+//     panels: [{ id, x, y, width, height, members: [tile index] }] }
+export function panelLayout(tiles, grid, hiddenIds) {
+    const g = grid.gap;
+    // Cells over a grid widened by one gap, shifted by half a gap: insetting
+    // every panel by half a gap then leaves exactly the configured size.
+    const cw = (grid.width + g) / grid.columns;
+    const ch = (grid.height + g) / grid.rows;
+    const cell = (t) => {
+        const e = effectiveGeometry(t, hiddenIds);
+        return { x0: e.col * cw - g / 2, y0: e.row * ch - g / 2, x1: (e.col + e.w) * cw - g / 2, y1: (e.row + e.h) * ch - g / 2 };
+    };
+    const groups = [];
+    const byName = {};
+    tiles.forEach((t, i) => {
+        const name = t.panel;
+        if (name === undefined || name === null || name === "") { groups.push({ id: "", members: [i] }); return; }
+        if (!(name in byName)) { byName[name] = groups.length; groups.push({ id: name, members: [] }); }
+        groups[byName[name]].members.push(i);
+    });
+    const outTiles = new Array(tiles.length);
+    const panels = groups.map((p) => {
+        const cs = p.members.map((i) => cell(tiles[i]));
+        const b = {
+            x0: Math.min(...cs.map((c) => c.x0)) + g / 2, y0: Math.min(...cs.map((c) => c.y0)) + g / 2,
+            x1: Math.max(...cs.map((c) => c.x1)) - g / 2, y1: Math.max(...cs.map((c) => c.y1)) - g / 2,
+        };
+        p.members.forEach((i, k) => {
+            const c = cs[k];
+            const x0 = Math.max(c.x0, b.x0), y0 = Math.max(c.y0, b.y0);
+            outTiles[i] = {
+                x: Math.round(x0), y: Math.round(y0),
+                width: Math.round(Math.min(c.x1, b.x1)) - Math.round(x0),
+                height: Math.round(Math.min(c.y1, b.y1)) - Math.round(y0),
+                top: c.y0 <= b.y0 + 0.5, left: c.x0 <= b.x0 + 0.5,
+            };
+        });
+        return { id: p.id, members: p.members, x: Math.round(b.x0), y: Math.round(b.y0),
+                 width: Math.round(b.x1) - Math.round(b.x0), height: Math.round(b.y1) - Math.round(b.y0) };
+    });
+    return { tiles: outTiles, panels };
+}
+
+// Where the dashboard sits on a screen of `sw` x `sh`:
+// position { horizontal: left|center|right, vertical: top|center|bottom }.
+export function dashboardOrigin(dash, sw, sh) {
+    const p = dash.position || {};
+    const m = dash.margin ?? 0;
+    const h = p.horizontal || "center", v = p.vertical || "center";
+    return {
+        x: Math.round(h === "left" ? m : h === "right" ? sw - dash.width - m : (sw - dash.width) / 2),
+        y: Math.round(v === "top" ? m : v === "bottom" ? sh - dash.height - m : (sh - dash.height) / 2),
+    };
+}

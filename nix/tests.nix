@@ -122,6 +122,25 @@ lib.runTests {
     expected = true;
   };
 
+  testPanelOk = {
+    expr = validate (withTiles [
+      ((t "cpu" 0 0 4 1) // { panel = "sys"; })
+      ((t "memory" 0 1 4 1) // { panel = "sys"; })
+      (t "clock" 0 2 4 1)
+    ]);
+    expected = [ ];
+  };
+
+  testPanelIntruder = {
+    expr = oneError [ "\"clock\" sits inside panel \"sys\"" ]
+      (validate (withTiles [
+        ((t "cpu" 0 0 2 1) // { panel = "sys"; })
+        ((t "memory" 2 1 2 1) // { panel = "sys"; })
+        (t "clock" 0 1 2 1)
+      ]));
+    expected = true;
+  };
+
   testIfHiddenOk = {
     expr = validate (withTiles [
       ((t "volume" 0 7 6 3) // { ifHidden = { tile = "battery"; w = 12; }; })

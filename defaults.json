@@ -14,67 +14,61 @@
     ]
   },
   "dashboard": {
-    "width": 600,
-    "height": 476,
+    "width": 440,
+    "height": 740,
     "columns": 12,
-    "rows": 10,
-    "gap": 0,
+    "rows": 18,
+    "gap": 14,
+    "margin": 16,
+    "position": {
+      "horizontal": "left",
+      "vertical": "top"
+    },
     "tiles": [
       {
         "id": "clock",
         "col": 0,
         "row": 0,
         "w": 12,
-        "h": 3
+        "h": 4
+      },
+      {
+        "id": "controls",
+        "col": 0,
+        "row": 4,
+        "w": 12,
+        "h": 5
       },
       {
         "id": "cpu",
         "col": 0,
-        "row": 3,
+        "row": 9,
         "w": 12,
-        "h": 1
+        "h": 1,
+        "panel": "system"
       },
       {
         "id": "memory",
         "col": 0,
-        "row": 4,
+        "row": 10,
         "w": 12,
-        "h": 1
-      },
-      {
-        "id": "network",
-        "col": 0,
-        "row": 5,
-        "w": 12,
-        "h": 1
-      },
-      {
-        "id": "bluetooth",
-        "col": 0,
-        "row": 6,
-        "w": 12,
-        "h": 1
-      },
-      {
-        "id": "volume",
-        "col": 0,
-        "row": 7,
-        "w": 12,
-        "h": 1
-      },
-      {
-        "id": "mic",
-        "col": 0,
-        "row": 8,
-        "w": 12,
-        "h": 1
+        "h": 1,
+        "panel": "system"
       },
       {
         "id": "battery",
         "col": 0,
-        "row": 9,
+        "row": 11,
         "w": 12,
-        "h": 1
+        "h": 1,
+        "panel": "system"
+      },
+      {
+        "id": "calendar",
+        "col": 0,
+        "row": 12,
+        "w": 12,
+        "h": 6
       }
     ]
   },

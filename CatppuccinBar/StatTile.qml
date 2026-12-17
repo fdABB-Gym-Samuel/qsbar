@@ -23,7 +23,9 @@ Tile {
     readonly property string effectiveTone: tone !== "" ? tone : Theme.toneFromAccent(accent)
     readonly property color ink: Theme.toneColor(effectiveTone)
     readonly property bool hovered: interactive && ma.containsMouse
-    readonly property bool roomy: width >= 430
+    // What fits: the meter from 380px, the icon and status word from 540px.
+    readonly property bool showMeter: fill >= 0 && width >= 380
+    readonly property bool wide: width >= 540
     // Narrow regions (a custom grid) stack the row: name, reading, status.
     readonly property bool compact: width < 300
 
@@ -50,21 +52,22 @@ Tile {
         Text {
             id: glyph
             anchors.left: lamp.right
-            anchors.leftMargin: 10
+            anchors.leftMargin: tile.wide ? 12 : 0
             anchors.verticalCenter: parent.verticalCenter
-            width: 20
+            visible: tile.wide
+            width: tile.wide ? 22 : 0
             horizontalAlignment: Text.AlignHCenter
             text: tile.icon
             color: tile.effectiveTone === "normal" ? Theme.caption : tile.ink
             font.family: Theme.iconFont
-            font.pixelSize: 17
+            font.pixelSize: 19
         }
         Text {
             id: name
             anchors.left: glyph.right
-            anchors.leftMargin: 10
+            anchors.leftMargin: 12
             anchors.verticalCenter: parent.verticalCenter
-            width: tile.roomy ? 118 : Math.max(60, tile.width * 0.3)
+            width: tile.width >= 380 ? 118 : Math.max(60, tile.width * 0.3)
             text: tile.label
             elide: Text.ElideRight
             color: tile.effectiveTone === "off" ? Theme.offInk : tile.effectiveTone === "normal" ? Theme.letter : tile.ink
@@ -84,18 +87,19 @@ Tile {
             ink: tile.ink
             cells: tile.cells
             alignRight: true
-            maxCells: Math.max(3, Math.floor((tile.width - name.x - name.width - 120) / (Theme.flapRow[0] + 2)))
+            maxCells: Math.max(3, Math.floor((tile.width - name.x - name.width - Theme.tilePad - (tile.wide ? 130 : 8)) / (Theme.flapRow[0] + 2)))
         }
         Meter {
             anchors.left: reading.right
             anchors.leftMargin: 14
             anchors.verticalCenter: parent.verticalCenter
-            visible: tile.fill >= 0 && tile.roomy
-            width: 90
+            visible: tile.showMeter
+            width: Math.min(110, tile.width - x - Theme.tilePad - (tile.wide ? 130 : 0))
             value: tile.fill
             tone: tile.effectiveTone
         }
         Caption {
+            visible: tile.wide
             anchors.right: parent.right
             anchors.rightMargin: Theme.tilePad
             anchors.verticalCenter: parent.verticalCenter

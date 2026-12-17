@@ -212,17 +212,15 @@ exec nmcli connection up "$ssid"
             anchors.right: parent.right
             anchors.verticalCenter: parent.verticalCenter
             checked: wifi.wifiEnabled
+            available: wifi.nmAvailable
             onToggled: wifi.toggleWifi()
         }
     }
 
-    Text {
+    Caption {
         width: parent.width
         visible: !wifi.nmAvailable
-        text: "NetworkManager (nmcli) not available."
-        color: Theme.alarm
-        font.family: Theme.font
-        font.pixelSize: Theme.fontSizeSmall
+        text: "Wi-Fi control needs NetworkManager"
         wrapMode: Text.WordWrap
     }
 

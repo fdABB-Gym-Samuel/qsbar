@@ -43,10 +43,11 @@ Singleton {
     // --- Departure-board roles (every one is a palette slot, so the board
     //     follows the wallpaper) ---
     readonly property color board:     base       // the frame everything sits in
-    readonly property color flap:      crust      // a flap cell's face
+    readonly property color flap:      crust      // a flap cell's face (lower half)
+    readonly property color flapTop:   Qt.tint(crust, Qt.rgba(text.r, text.g, text.b, 0.035))  // upper half, a step lighter
     readonly property color seam:      Qt.darker(crust, 1.8)  // the hinge line across a flap
     readonly property color letter:   text       // flap letters, normal readings
-    readonly property color caption:  overlay0   // printed labels on the frame
+    readonly property color caption:  subtext0   // printed labels on the frame
     readonly property color rule:     surface0   // row and column rules
     readonly property color attention: yellow    // a row that needs you (lamp + letters)
     readonly property color alarm:    red        // a row that is failing
@@ -66,27 +67,26 @@ Singleton {
     }
 
     // --- Bar geometry ---
-    readonly property int   barHeight:   36
+    readonly property int   barHeight:   46
     readonly property int   barMargin:   6      // gap from top screen edge
     readonly property int   barMarginH:  30     // gap from left/right edges (matches Hyprland gaps)
     readonly property int   barRadius:   4
-    readonly property int   pillHeight:  30
+    readonly property int   pillHeight:  38
     readonly property int   pillRadius:  3
     readonly property int   gap:         6      // spacing between widgets
     readonly property real  barOpacity:  0.97
 
     // --- Flap cells: [width, height, letter size] per scale ---
-    readonly property var   flapBar:   [14, 24, 18]
-    readonly property var   flapRow:   [19, 28, 22]
-    readonly property var   flapPopup: [24, 36, 30]
-    readonly property var   flapBig:   [54, 82, 70]
+    readonly property var   flapBar:   [17, 28, 21]
+    readonly property var   flapRow:   [23, 34, 27]
+    readonly property var   flapPopup: [28, 42, 34]
+    readonly property var   flapBig:   [70, 104, 88]
     readonly property int   cellRadius: 2
     readonly property int   flipMs:     150   // one half of a flip; 0 turns flipping off
 
     // --- Dashboard board (size and grid come from Config.dashboard) ---
-    readonly property int   tileRadius:   6
-    readonly property int   tilePad:      12     // inner padding of a tile / row
-    readonly property int   boardPad:     18     // frame margin around the grid
+    readonly property int   tileRadius:   8
+    readonly property int   tilePad:      18     // inner padding of a tile / row
     readonly property real  tileOpacity:  0.97
     readonly property int   clockBigSize: 70
 
@@ -95,19 +95,19 @@ Singleton {
     // Icons: the Nerd Font's Material glyphs. Both ship with the flake.
     readonly property string font:          Config.theme.font
     readonly property string iconFont:      "Symbols Nerd Font"
-    readonly property real  tracking:       1.4    // px letter spacing for printed captions
-    readonly property int   fontSize:       16
-    readonly property int   fontSizeSmall:  14
-    readonly property int   fontSizeLarge:  19
-    readonly property int   captionSize:    12
-    readonly property int   iconSize:        20     // bar icons
-    readonly property int   iconSizeChip:    19
-    readonly property int   iconSizeSmall:   18
-    readonly property int   iconSizeBattery: 18
-    readonly property int   iconSizeLarge:   22     // popup header icons
+    readonly property real  tracking:       1.6    // px letter spacing for printed captions
+    readonly property int   fontSize:       18
+    readonly property int   fontSizeSmall:  16
+    readonly property int   fontSizeLarge:  21
+    readonly property int   captionSize:    14
+    readonly property int   iconSize:        22     // bar icons
+    readonly property int   iconSizeChip:    22
+    readonly property int   iconSizeSmall:   21
+    readonly property int   iconSizeBattery: 21
+    readonly property int   iconSizeLarge:   24     // popup header icons
 
     // --- Popups ---
-    readonly property int   popupRadius:  6
+    readonly property int   popupRadius:  8
     readonly property int   popupPad:     16
     readonly property real  popupOpacity: 1.0
 

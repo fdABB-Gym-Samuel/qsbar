@@ -2,8 +2,9 @@ import QtQuick
 import CatppuccinBar
 import "../CatppuccinBar/layout.mjs" as Layout
 
-// The expanded dashboard: configured tiles placed on a grid
-// (Config.dashboard: width, height, columns, rows, gap, tiles[]).
+// The dashboard: configured tiles on a grid (Config.dashboard: width, height,
+// columns, rows, gap, tiles[]), each inside a framed panel. Tiles naming the
+// same `panel` share one frame and touch; `gap` is the space between panels.
 // A tile with `ifHidden` takes other geometry while the named tile is hidden.
 Item {
     id: grid
@@ -11,11 +12,7 @@ Item {
     property var screen: null
     property bool expanded: false
 
-    // The grid lays tiles out inside the board frame's margin.
-    readonly property var cfg: {
-        const d = Config.dashboard;
-        return Object.assign({}, d, { width: d.width - 2 * Theme.boardPad, height: d.height - 2 * Theme.boardPad });
-    }
+    readonly property var cfg: Config.dashboard
     width: cfg.width
     height: cfg.height
 
@@ -34,6 +31,29 @@ Item {
     }
     onVisibleChanged: updateHidden()
 
+    readonly property var layout: Layout.panelLayout(cfg.tiles, cfg, hiddenIds)
+
+    // Panel frames, behind the tiles. A panel whose tiles are all hidden goes too.
+    Repeater {
+        model: grid.layout.panels
+        Rectangle {
+            required property var modelData
+            x: modelData.x
+            y: modelData.y
+            width: modelData.width
+            height: modelData.height
+            visible: modelData.members.some(i => grid.hiddenIds.indexOf(grid.cfg.tiles[i].id) < 0)
+            radius: Theme.tileRadius
+            color: Qt.rgba(Theme.board.r, Theme.board.g, Theme.board.b, Theme.tileOpacity)
+            border.width: 1
+            border.color: Theme.rule
+            Behavior on x      { NumberAnimation { duration: Theme.anim } }
+            Behavior on y      { NumberAnimation { duration: Theme.anim } }
+            Behavior on width  { NumberAnimation { duration: Theme.anim } }
+            Behavior on height { NumberAnimation { duration: Theme.anim } }
+        }
+    }
+
     Repeater {
         id: rep
         model: grid.cfg.tiles
@@ -42,11 +62,15 @@ Item {
         Item {
             id: cell
             required property var modelData
+            required property int index
             readonly property var tile: modelData
             readonly property bool shown: loader.shown
             onShownChanged: grid.updateHidden()
 
-            readonly property var rect: Layout.tileRect(tile, grid.cfg, grid.hiddenIds)
+            readonly property var rect: grid.layout.tiles[index]
+            // Read by Tile: rules only between tiles inside one panel.
+            readonly property bool atPanelTop: rect.top
+            readonly property bool atPanelLeft: rect.left
             x: rect.x
             y: rect.y
             width: rect.width

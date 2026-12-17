@@ -17,9 +17,11 @@ system/home-manager flake.
 | Center  | Clock (flaps) + date |
 | Right   | CPU %, RAM %, network, Bluetooth, volume, battery |
 
-On an empty workspace the bar turns into **the board**: a big flap clock and one
-ruled row per item (lamp, name, reading, meter, status). Every bar cell and board
-row is clickable and opens its own **detail popup**
+On an empty workspace the bar folds into **the dashboard**: framed panels docked
+down the left edge by default, holding a big flap clock, quick settings (Wi-Fi,
+Bluetooth, mic and speaker toggles plus the volume slider), system rows (lamp, name,
+reading, meter) and a calendar. Where it sits, its size and which tiles share a
+panel are all configurable. Every bar cell, row and toggle is clickable and opens its own **detail popup**
 (opening one closes any other):
 
 - **CPU** → usage, core count, load average, uptime
@@ -91,29 +93,33 @@ programs.catppuccinBar = {
     right  = [ "cpu" "memory" "network" "bluetooth" "volume" "battery" ];
   };
 
-  # Dashboard (shown when the workspace is empty): the board, a grid of tiles
-  # inside one frame. Full-width one-row tiles read as board rows; narrower
-  # tiles stack their name, reading and status.
+  # Dashboard (shown when the workspace is empty): tiles on a grid, each in a
+  # framed panel. Tiles with the same `panel` name share one frame and touch;
+  # `gap` is the space between panels.
   dashboard = {
-    width = 600; height = 476;   # pixels, frame included
-    columns = 12; rows = 10;     # cell size follows from these and the gap
-    gap = 0;
+    width = 440; height = 740;   # pixels
+    columns = 12; rows = 18;     # cell size follows from these
+    gap = 14;
+    position = { horizontal = "left"; vertical = "top"; };   # left|center|right, top|center|bottom
+    margin = 16;                 # from the screen edges it is pinned to
     tiles = [
-      { id = "clock";     col = 0; row = 0; w = 12; h = 3; }
-      { id = "cpu";       col = 0; row = 3; w = 12; h = 1; }
-      { id = "memory";    col = 0; row = 4; w = 12; h = 1; }
-      { id = "network";   col = 0; row = 5; w = 12; h = 1; }
-      { id = "bluetooth"; col = 0; row = 6; w = 12; h = 1; }
-      { id = "volume";    col = 0; row = 7; w = 12; h = 1; }
-      { id = "mic";       col = 0; row = 8; w = 12; h = 1; }
-      { id = "battery";   col = 0; row = 9; w = 12; h = 1; }
+      { id = "clock";    col = 0; row = 0;  w = 12; h = 4; }
+      { id = "controls"; col = 0; row = 4;  w = 12; h = 5; }
+      { id = "cpu";      col = 0; row = 9;  w = 12; h = 1; panel = "system"; }
+      { id = "memory";   col = 0; row = 10; w = 12; h = 1; panel = "system"; }
+      { id = "battery";  col = 0; row = 11; w = 12; h = 1; panel = "system"; }
+      { id = "calendar"; col = 0; row = 12; w = 12; h = 6; }
     ];
   };
 };
 ```
 
-A tile that hides itself (Bluetooth with no adapter, battery on a desktop)
-leaves its cells empty unless another tile claims them with `ifHidden`.
+For a centred control centre instead, set `position = { horizontal = "center";
+vertical = "center"; }`, a wider `width`, and lay tiles out side by side. Rows (cpu,
+memory, network, volume, mic, battery, bluetooth) show their meter from 380 px wide
+and an icon and status word from 540 px; narrower than 300 px they stack. A tile
+that hides itself leaves its cells empty unless another tile claims them with
+`ifHidden`.
 Overlapping tiles, tiles off the grid, unknown names and the like fail at
 `nixos-rebuild` / `home-manager switch` with a message naming the entry.
 
@@ -262,32 +268,39 @@ Everything you can configure, in one place. With home-manager it's all under
 | `bar.left` | list of names | `[ ]` | Items on the left of the top bar, in order. |
 | `bar.center` | list of names | `[ "clock" ]` | Items in the middle, in order. |
 | `bar.right` | list of names | `[ "cpu" "memory" "network" "bluetooth" "volume" "battery" ]` | Items on the right, in order. |
-| `dashboard.width` | int (px) | `380` | Width of the dashboard shown on an empty workspace. |
-| `dashboard.height` | int (px) | `380` | Its height. |
+| `dashboard.width` | int (px) | `440` | Width of the dashboard shown on an empty workspace. |
+| `dashboard.height` | int (px) | `740` | Its height. |
 | `dashboard.columns` | int | `12` | Grid columns. |
-| `dashboard.rows` | int | `10` | Grid rows. Cell size follows from width/height, columns/rows and gap. |
-| `dashboard.gap` | int (px) | `10` | Space between tiles. |
+| `dashboard.rows` | int | `18` | Grid rows. Cell size follows from width/height and columns/rows. |
+| `dashboard.gap` | int (px) | `14` | Space between panels (tiles sharing a panel touch). |
+| `dashboard.position.horizontal` | `"left"`, `"center"`, `"right"` | `"left"` | Where the dashboard sits across the screen. |
+| `dashboard.position.vertical` | `"top"`, `"center"`, `"bottom"` | `"top"` | Where it sits down the screen. |
+| `dashboard.margin` | int (px) | `16` | Distance from the screen edges it is pinned to. |
 | `dashboard.tiles` | list of tiles | today's layout (see `defaults.json`) | The tiles and where they sit; replaces the default list entirely. |
 | `plugins` | list of `{ package; settings; }` | `[ ]` | Plugins, each with its own settings (passed to the plugin as JSON). |
 | `theme.colors` | attrs of `"#rrggbb"` / `"#rrggbbaa"` | `{ }` (Catppuccin Mocha) | Override palette colours by name, e.g. `{ base = "#1e1e2e"; mauve = "#cba6f7"; }`. Names: `crust mantle base surface0 surface1 surface2 overlay0 text subtext0 subtext1 rosewater flamingo pink mauve red maroon peach yellow green teal sky sapphire blue lavender`. |
 | `theme.font` | string or null | `null` (Barlow Condensed) | Font family for text. Icons always use Symbols Nerd Font. |
 
-**A tile** is `{ id; col; row; w; h; ifHidden ? null; }`:
+**A tile** is `{ id; col; row; w; h; panel ? null; ifHidden ? null; }`:
 - `col`/`row`: 0-based position of its top-left cell; `w`/`h`: size in cells.
+- `panel`: tiles with the same name share one frame (its box is their bounding box,
+  and no other tile may sit inside it); ruled lines separate them. Without one, a
+  tile gets its own frame.
 - `ifHidden = { tile; col ? ; row ? ; w ? ; h ? ; }`: while the tile named `tile` is hidden
   (e.g. no battery), use this geometry instead; fields you leave out keep the tile's own.
   It may only grow into the hidden tile's cells.
 
 **Names** in `bar.*` and tile `id`s:
 - built-ins: `clock cpu memory network bluetooth volume mic battery` (each is both a bar item
-  and a tile);
+  and a tile), and the tile-only `calendar` (scroll to page months, click for today) and
+  `controls` (quick settings);
 - `"<plugin id>"` for a plugin's default item or tile;
 - `"<plugin id>/<name>"` for its other ones.
 `battery` hides itself without a battery, `bluetooth` without an adapter.
 
 **Checked at build time:** overlapping tiles, tiles off the grid, zero sizes, unknown names,
 names used twice, items placed where they have no form (e.g. a bar-only plugin item as a
-tile), bad `ifHidden`, and duplicate or invalid plugin ids. Each fails `home-manager switch`
+tile), bad `ifHidden`, a tile inside a panel it isn't part of, and duplicate or invalid plugin ids. Each fails `home-manager switch`
 / `nixos-rebuild` with a message naming the entry.
 
 ### NixOS module

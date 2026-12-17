@@ -51,18 +51,17 @@ DetailPopup {
                 anchors.right: parent.right
                 anchors.verticalCenter: parent.verticalCenter
                 checked: BluetoothService.enabled
+                available: BluetoothService.available
                 onToggled: BluetoothService.setEnabled(!BluetoothService.enabled)
             }
         }
 
         // Radio-off hint.
-        Text {
+        Caption {
             width: parent.width
-            visible: !BluetoothService.enabled
-            text: "Bluetooth is off."
-            color: Theme.subtext0
-            font.family: Theme.font
-            font.pixelSize: Theme.fontSizeSmall
+            visible: !BluetoothService.available || !BluetoothService.enabled
+            text: !BluetoothService.available ? "No Bluetooth adapter found" : "The radio is off"
+            wrapMode: Text.WordWrap
         }
 
         // Scanning / empty state.

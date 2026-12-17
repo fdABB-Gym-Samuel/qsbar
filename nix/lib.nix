@@ -116,8 +116,25 @@ let
           else if g.w < 1 || g.h < 1 || !(inBounds dashboard g) then [ "${pre} geometry is out of bounds" ]
           else map (o: ''${pre} geometry overlaps "${o.id}"'') (lib.filter (overlaps g) others))
         (lib.filter hasIfHidden tiles);
+
+      # A shared panel is framed by its members' bounding box: nothing else may sit inside.
+      panelNames = lib.unique (lib.filter (n: n != null) (map (t: t.panel or null) tiles));
+      panelErrors = lib.concatMap
+        (name:
+          let
+            members = lib.filter (t: (t.panel or null) == name) tiles;
+            box = rec {
+              col = lib.foldl' lib.min 1000000 (map (t: t.col) members);
+              row = lib.foldl' lib.min 1000000 (map (t: t.row) members);
+              w = lib.foldl' lib.max 0 (map (t: t.col + t.w) members) - col;
+              h = lib.foldl' lib.max 0 (map (t: t.row + t.h) members) - row;
+            };
+            intruders = lib.filter (o: (o.panel or null) != name && sane o && overlaps box o) tiles;
+          in
+          map (o: ''catppuccin-bar: dashboard: tile "${o.id}" sits inside panel "${name}" (from col ${toString box.col}, row ${toString box.row}, ${toString box.w}x${toString box.h}) but is not in it'') intruders)
+        panelNames;
     in
-    pluginErrors ++ sectionErrors ++ tileErrors ++ ifHiddenErrors ++ themeErrors (args.theme or { });
+    pluginErrors ++ sectionErrors ++ tileErrors ++ ifHiddenErrors ++ panelErrors ++ themeErrors (args.theme or { });
 
   # Problems with a `theme` attrset ({ colors = { <name> = "#rrggbb"; … }; font = "…"; }).
   themeErrors = theme:

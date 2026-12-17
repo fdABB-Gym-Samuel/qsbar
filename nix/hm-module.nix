@@ -30,6 +30,11 @@ let
         type = types.str;
         description = ''A built-in ("clock", "cpu", …), a plugin id, or "<plugin>/<name>".'';
       };
+      panel = mkOption {
+        type = types.nullOr types.str;
+        default = null;
+        description = "Tiles with the same panel name share one frame (they must form a rectangle no other tile is inside); without one a tile gets its own.";
+      };
       ifHidden = mkOption {
         type = types.nullOr (types.submodule {
           options = optionalGeometry // {
@@ -126,7 +131,12 @@ in
       height = mkOption { type = types.ints.positive; default = d.dashboard.height; description = "Dashboard height in pixels."; };
       columns = mkOption { type = types.ints.positive; default = d.dashboard.columns; description = "Grid columns."; };
       rows = mkOption { type = types.ints.positive; default = d.dashboard.rows; description = "Grid rows."; };
-      gap = mkOption { type = types.ints.unsigned; default = d.dashboard.gap; description = "Pixels between tiles."; };
+      gap = mkOption { type = types.ints.unsigned; default = d.dashboard.gap; description = "Pixels between panels."; };
+      margin = mkOption { type = types.ints.unsigned; default = d.dashboard.margin; description = "Pixels between the dashboard and the screen edges it is pinned to."; };
+      position = {
+        horizontal = mkOption { type = types.enum [ "left" "center" "right" ]; default = d.dashboard.position.horizontal; description = "Where the dashboard sits across the screen."; };
+        vertical = mkOption { type = types.enum [ "top" "center" "bottom" ]; default = d.dashboard.position.vertical; description = "Where the dashboard sits down the screen."; };
+      };
       tiles = mkOption {
         type = types.listOf tileType;
         default = d.dashboard.tiles;

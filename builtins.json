@@ -6,5 +6,7 @@
   "bluetooth": { "bar": "builtins/BluetoothItem.qml", "tile": "builtins/BluetoothTile.qml" },
   "volume": { "bar": "builtins/VolumeItem.qml", "tile": "builtins/VolumeTile.qml" },
   "mic": { "bar": "builtins/MicItem.qml", "tile": "builtins/MicTile.qml" },
+  "calendar": { "tile": "builtins/CalendarTile.qml" },
+  "controls": { "tile": "builtins/ControlsTile.qml" },
   "battery": { "bar": "builtins/BatteryItem.qml", "tile": "builtins/BatteryTile.qml" }
 }

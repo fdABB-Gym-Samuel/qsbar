@@ -83,3 +83,34 @@ test("mergeConfig keeps default object when user gives a scalar", () => {
   assert.deepEqual(mergeConfig({ bar: { left: [] } }, { bar: 5 }, warnings), { bar: { left: [] } });
   assert.deepEqual(warnings, ["bar"]);
 });
+
+import { panelLayout, dashboardOrigin } from "../CatppuccinBar/layout.mjs";
+
+const col = { width: 400, height: 300, columns: 4, rows: 3, gap: 20 };
+
+test("panelLayout: solo tiles are their own panels, gap between, none outside", () => {
+  const L = panelLayout([{ id: "a", col: 0, row: 0, w: 2, h: 3 }, { id: "b", col: 2, row: 0, w: 2, h: 3 }], col, []);
+  assert.equal(L.panels.length, 2);
+  assert.deepEqual(L.panels[0], { id: "", members: [0], x: 0, y: 0, width: 190, height: 300 });
+  assert.deepEqual(L.panels[1], { id: "", members: [1], x: 210, y: 0, width: 190, height: 300 });
+});
+
+test("panelLayout: tiles sharing a panel touch inside one frame", () => {
+  const L = panelLayout([
+    { id: "clock", col: 0, row: 0, w: 4, h: 1 },
+    { id: "cpu", col: 0, row: 1, w: 4, h: 1, panel: "sys" },
+    { id: "mem", col: 0, row: 2, w: 4, h: 1, panel: "sys" },
+  ], col, []);
+  assert.equal(L.panels.length, 2);
+  const sys = L.panels[1];
+  assert.deepEqual([sys.id, sys.members, sys.y, sys.height], ["sys", [1, 2], 107, 193]);
+  assert.equal(L.tiles[1].y + L.tiles[1].height, L.tiles[2].y);      // no gap inside
+  assert.deepEqual([L.tiles[1].top, L.tiles[2].top], [true, false]);
+});
+
+test("dashboardOrigin places by position and margin", () => {
+  const d = { width: 400, height: 300, margin: 10 };
+  assert.deepEqual(dashboardOrigin({ ...d, position: { horizontal: "left", vertical: "top" } }, 1000, 800), { x: 10, y: 10 });
+  assert.deepEqual(dashboardOrigin({ ...d, position: { horizontal: "right", vertical: "bottom" } }, 1000, 800), { x: 590, y: 490 });
+  assert.deepEqual(dashboardOrigin(d, 1000, 800), { x: 300, y: 250 });
+});

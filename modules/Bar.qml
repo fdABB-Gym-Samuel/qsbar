@@ -3,11 +3,13 @@ import Quickshell.Hyprland
 import QtQuick
 import QtQuick.Layouts
 import CatppuccinBar
+import "../CatppuccinBar/layout.mjs" as Layout
 
 // One scope per monitor holding two layer surfaces:
 //   1. a static, invisible "reserver" that always holds the bar's strip, and
 //   2. a fixed-size overlay whose inner "card" morphs between a floating top bar
-//      (workspace has windows) and a centered square dashboard (workspace empty).
+//      (workspace has windows) and the dashboard (workspace empty), placed by
+//      Config.dashboard.position and margin.
 //
 // Crucially, NOTHING animates the layer surfaces themselves. Animating a layer
 // surface's size/position needs a compositor configure round-trip every frame, so
@@ -20,6 +22,8 @@ Scope {
     // Expanded dashboard size, from the configured grid.
     readonly property int dashW: Config.dashboard.width
     readonly property int dashH: Config.dashboard.height
+    // Where the dashboard sits (Config.dashboard.position and margin).
+    readonly property var dashAt: bar.screen ? Layout.dashboardOrigin(Config.dashboard, bar.screen.width, bar.screen.height) : ({ x: 0, y: 0 })
 
     // --- Is this monitor's active workspace empty? ---
     readonly property var hlMonitor: Hyprland.monitorFor(bar.screen)
@@ -49,14 +53,14 @@ Scope {
         mask: Region {}   // input-transparent: it only reserves space, never eats clicks
     }
 
-    // ----- Fixed overlay: spans the top of the screen down past the square's
-    //       centre, so the card can morph anywhere in that region without the
+    // ----- Fixed overlay: spans the top of the screen down past the dashboard's
+    //       bottom edge, so the card can morph anywhere in that region without the
     //       surface ever resizing. Input is confined to the card by the mask. -----
     PanelWindow {
         id: win
         screen: bar.screen
         anchors { top: true; left: true; right: true }
-        implicitHeight: bar.screen ? Math.ceil(bar.screen.height / 2 + bar.dashH / 2) + Theme.barMargin : bar.dashH
+        implicitHeight: Math.max(bar.dashAt.y + bar.dashH, Theme.barMargin + Theme.barHeight) + Theme.barMargin
         exclusionMode: ExclusionMode.Ignore   // reserve nothing; sit above the reserver's strip
         color: "transparent"
         mask: Region { item: card }           // only the visible card is interactive
@@ -66,8 +70,8 @@ Scope {
         Item {
             id: card
             clip: true
-            x:      bar.expanded ? Math.round((bar.screen.width - bar.dashW) / 2)  : Theme.barMarginH
-            y:      bar.expanded ? Math.round((bar.screen.height - bar.dashH) / 2) : Theme.barMargin
+            x:      bar.expanded ? bar.dashAt.x : Theme.barMarginH
+            y:      bar.expanded ? bar.dashAt.y : Theme.barMargin
             width:  bar.expanded ? bar.dashW : (bar.screen.width - 2 * Theme.barMarginH)
             height: bar.expanded ? bar.dashH : Theme.barHeight
 
@@ -76,7 +80,7 @@ Scope {
             Behavior on width  { NumberAnimation { duration: Theme.morph; easing.type: Easing.InOutQuart } }
             Behavior on height { NumberAnimation { duration: Theme.morph; easing.type: Easing.InOutQuart } }
 
-            // ----- Bar-mode background card (fades out as the square takes over) -----
+            // ----- Bar-mode background card (fades out as the dashboard takes over) -----
             Rectangle {
                 anchors.fill: parent
                 radius: Theme.barRadius
@@ -124,18 +128,6 @@ Scope {
                     screen: bar.screen
                     expanded: bar.expanded
                 }
-            }
-
-            // ----- Dashboard-mode board frame (fades in as the square takes over) -----
-            Rectangle {
-                anchors.fill: parent
-                radius: Theme.tileRadius
-                color: Qt.rgba(Theme.board.r, Theme.board.g, Theme.board.b, Theme.tileOpacity)
-                border.width: 1
-                border.color: Theme.rule
-                opacity: bar.expanded ? 1 : 0
-                visible: opacity > 0
-                Behavior on opacity { NumberAnimation { duration: Theme.morph } }
             }
 
             // ----- Expanded dashboard -----

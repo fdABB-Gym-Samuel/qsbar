@@ -50,7 +50,7 @@ Item {
             height: cell.height
             y: parent.upper ? 0 : -cell.half
             radius: Theme.cellRadius
-            color: Theme.flap
+            color: parent.upper ? Theme.flapTop : Theme.flap
             Text {
                 anchors.fill: parent
                 horizontalAlignment: Text.AlignHCenter
