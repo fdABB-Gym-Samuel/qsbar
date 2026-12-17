@@ -21,8 +21,9 @@
         # Build a bar plugin from a directory holding a QML module (with qmldir).
         #   catppuccin-bar.lib.mkPlugin pkgs { pname; src; id; qmlModule;
         #     barItems ? {}; tiles ? {}; root ? null; runtimeInputs ? []; qtModules ? []; }
-        # qtModules: Qt modules the plugin's QML imports that Quickshell isn't built with (e.g.
-        # pkgs.qt6.qtmultimedia); the bar adds their QML modules and Qt plugins to its paths.
+        # qtModules: Qt modules the plugin's QML imports that Quickshell isn't built with, by name
+        # ("qtmultimedia": taken from the bar's own nixpkgs, so it matches Quickshell's Qt) or as packages;
+        # the bar adds their QML modules and Qt plugins to its paths.
         mkPlugin = pkgs: { pname, version ? "0.1.0", src, id, qmlModule
                          , barItems ? { }, tiles ? { }, root ? null, runtimeInputs ? [ ], qtModules ? [ ] }:
           pkgs.stdenvNoCC.mkDerivation {
@@ -163,7 +164,7 @@
             fakeQt = pkgs.runCommand "fake-qt-module" { } "mkdir -p $out/lib/qt-6/qml $out/lib/qt-6/plugins";
             withQt = self.lib.mkPlugin pkgs {
               pname = "qt-plugin"; src = ./examples/hello-plugin; id = "qtneeds"; qmlModule = "HelloBar";
-              qtModules = [ fakeQt ];
+              qtModules = [ fakeQt "qtmultimedia" ];
             };
             good = evalHm {
               bar.right = [ "cpu" "hello" ];
@@ -192,6 +193,7 @@
             grep -q '${hello}/lib/qt-6/qml' $wrapper
             grep -q 'QML_IMPORT_PATH.*${fakeQt}/lib/qt-6/qml' $wrapper
             grep -q 'QT_PLUGIN_PATH.*${fakeQt}/lib/qt-6/plugins' $wrapper
+            grep -q 'QT_PLUGIN_PATH.*${pkgs.qt6.qtmultimedia}/lib/qt-6/plugins' $wrapper   # the bar's own Qt
             grep -q '/home/test/.config/catppuccin-bar/config.json' $wrapper
             config=${good.xdg.configFile."catppuccin-bar/config.json".source}
             grep -q '"base":"#000000"' $config
