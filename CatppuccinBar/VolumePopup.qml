@@ -13,7 +13,8 @@ DetailPopup {
     readonly property real level: input ? AudioService.micVolume : AudioService.volume
     readonly property var current: input ? AudioService.source : AudioService.sink
     readonly property var devices: input ? AudioService.sources : AudioService.sinks
-    readonly property string tone: muted ? (input ? "attention" : "off") : "normal"
+    readonly property bool present: current !== null
+    readonly property string tone: !present ? "off" : muted ? (input ? "attention" : "off") : "normal"
 
     function setLevel(v) { if (input) AudioService.setMicVolume(v); else AudioService.setVolume(v); }
     function toggleMute() { if (input) AudioService.toggleMicMute(); else AudioService.toggleMute(); }
@@ -42,7 +43,7 @@ DetailPopup {
 
         // The level in big flap cells; a muted mic is amber, muted output grey.
         FlapText {
-            text: popup.muted ? "off" : Math.round(popup.level * 100) + "%"
+            text: !popup.present ? "none" : popup.muted ? "off" : Math.round(popup.level * 100) + "%"
             cells: 4
             alignRight: true
             dims: Theme.flapPopup
@@ -52,7 +53,8 @@ DetailPopup {
         BoardSlider {
             width: parent.width
             value: popup.level
-            tone: popup.muted ? "off" : "normal"
+            tone: popup.muted || !popup.present ? "off" : "normal"
+            enabled: popup.present
             onMoved: (v) => popup.setLevel(v)
         }
 
@@ -61,6 +63,7 @@ DetailPopup {
             text: popup.muted ? "Unmute" : "Mute"
             icon: popup.input ? Theme.micIcon(!popup.muted) : popup.muted ? Theme.icons.volHigh : Theme.icons.volOff
             tone: popup.muted && popup.input ? "attention" : "normal"
+            enabled: popup.present
             onClicked: popup.toggleMute()
         }
 

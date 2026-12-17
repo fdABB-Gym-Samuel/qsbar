@@ -9,7 +9,6 @@ Rectangle {
     property string text: ""
     property string icon: ""
     property string tone: "normal"
-    property bool enabled: true
     signal clicked()
 
     readonly property color ink: !enabled ? Theme.offInk : Theme.toneColor(tone)
