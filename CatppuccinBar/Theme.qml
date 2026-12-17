@@ -74,6 +74,7 @@ Singleton {
     readonly property int   pillHeight:  38
     readonly property int   pillRadius:  3
     readonly property int   gap:         6      // spacing between widgets
+    readonly property int   sectionGap:  64     // least space between the clock and a side group
     readonly property real  barOpacity:  0.97
 
     // --- Flap cells: [width, height, letter size] per scale ---
